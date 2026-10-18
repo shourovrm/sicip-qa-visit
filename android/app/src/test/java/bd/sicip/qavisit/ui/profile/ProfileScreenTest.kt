@@ -21,7 +21,7 @@ class ProfileScreenTest {
     }
 
     @Test fun offline_error_reads_friendly() {
-        assertEquals("No connection — try again", passwordErrorMessage(IOException("network down")))
+        assertEquals("No connection. Try again.", passwordErrorMessage(IOException("network down")))
     }
 
     @Test fun validation_error_surfaces_its_message() {
@@ -29,7 +29,7 @@ class ProfileScreenTest {
     }
 
     @Test fun unknown_error_falls_back_to_generic_message() {
-        assertEquals("Something went wrong — try again", passwordErrorMessage(RuntimeException("boom")))
+        assertEquals("Something went wrong. Try again.", passwordErrorMessage(RuntimeException("boom")))
     }
 
     @Test fun selected_model_key_is_saved_pick_when_present() {

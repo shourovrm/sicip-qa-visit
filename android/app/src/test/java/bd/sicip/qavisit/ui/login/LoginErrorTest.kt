@@ -12,10 +12,10 @@ class LoginErrorTest {
     }
 
     @Test fun network_failure_on_io_exception() {
-        assertEquals("No connection — try again", loginErrorMessage(IOException("timeout")))
+        assertEquals("No connection. Try again.", loginErrorMessage(IOException("timeout")))
     }
 
     @Test fun other_http_errors_get_generic_message() {
-        assertEquals("Something went wrong — try again", loginErrorMessage(SupabaseException(500, "boom")))
+        assertEquals("Something went wrong. Try again.", loginErrorMessage(SupabaseException(500, "boom")))
     }
 }
