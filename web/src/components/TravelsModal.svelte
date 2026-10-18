@@ -26,15 +26,15 @@
 <div class="modal-backdrop" on:click|self={() => dispatch('close')}>
   <div class="card modal">
     <div class="row spread">
-      <h2>Travels</h2>
+      <h2 class="modal-title">Travels</h2>
       <button type="button" class="btn-icon" aria-label="Close" on:click={() => dispatch('close')}>&times;</button>
     </div>
     {#if legs.length}
-      <p class="muted sub">{legs.length} travel{legs.length === 1 ? '' : 's'} · ৳{total.toLocaleString()} · click a row to edit</p>
+      <p class="muted text-sm sub">{legs.length} travel{legs.length === 1 ? '' : 's'} · ৳{total.toLocaleString()} · Select a travel to edit</p>
     {/if}
 
     {#if legs.length === 0}
-      <p class="muted">No travel logged yet. Add each bus, train or CNG leg as you take it — they become your TA/DA bill rows.</p>
+      <p class="muted">No travel logged yet. Add each bus, train or CNG travel as you take it. They become your TA/DA bill rows.</p>
     {:else}
       {#each sorted as l (l.id)}
         {#if confirmId === l.id}
@@ -42,7 +42,7 @@
             <span>Delete {l.dep_place} → {l.arr_place}?</span>
             <div class="row">
               <button type="button" class="btn" on:click={() => (confirmId = null)}>Cancel</button>
-              <button type="button" class="btn" style="background: var(--danger); color: var(--on-danger)" on:click={() => { dispatch('delete', l); confirmId = null }}>Delete</button>
+              <button type="button" class="btn btn-danger" on:click={() => { dispatch('delete', l); confirmId = null }}>Delete</button>
             </div>
           </div>
         {:else}
@@ -55,8 +55,8 @@
                 <b>৳{Number(l.fare).toLocaleString()}</b>
               </div>
               <div class="leg-sub">
-                <span class="leg-sub-text">{fmtDate(l.dep_date)} {fmtTime(l.dep_time)} – {fmtTime(l.arr_time)} · {l.mode}{l.class ? ' · ' + l.class : ''}</span>
-                {#if parseRemarks(l.remarks).ticket}<span class="chip">Ticket</span>{/if}
+                <span class="leg-sub-text text-sm">{fmtDate(l.dep_date)} {fmtTime(l.dep_time)} – {fmtTime(l.arr_time)} · {l.mode}{l.class ? ' · ' + l.class : ''}</span>
+                {#if parseRemarks(l.remarks).ticket}<span class="chip text-xs">Ticket</span>{/if}
               </div>
             </div>
             <button type="button" class="btn-icon" aria-label="Delete travel" on:click={() => (confirmId = l.id)}>
@@ -69,21 +69,18 @@
       {/each}
     {/if}
 
-    <button type="button" class="btn add-btn" on:click={() => dispatch('add')}>+ Add travel</button>
+    <button type="button" class="btn add-btn" on:click={() => dispatch('add')}>Add travel</button>
   </div>
 </div>
 
 <style>
-  h2 { font-size: 15px; margin: 0; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 420px; max-height: 90vh; overflow: auto; }
-  .sub { margin: 4px 0 12px; font-size: 13px; }
-  .btn-icon { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; cursor: pointer; color: var(--muted); font-size: 20px; }
+  .row.spread .modal-title { margin: 0; }
+  .sub { margin: 4px 0 12px; }
   .leg-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--outline); padding: 8px 0; }
   .leg-main { flex: 1; min-width: 0; cursor: pointer; }
-  .leg-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .leg-sub-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
-  .chip { flex: none; background: var(--status-success-bg); color: var(--status-success-fg); border-radius: var(--radius-pill); padding: 1px 8px; font-size: 11px; font-weight: 700; }
+  .leg-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .leg-sub-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .chip { flex: none; background: var(--status-success-bg); color: var(--status-success-fg); border-radius: var(--radius-pill); padding: 0 8px; font-weight: 700; }
   .confirm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .add-btn { width: 100%; margin-top: 12px; }
 </style>

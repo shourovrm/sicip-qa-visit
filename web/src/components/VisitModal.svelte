@@ -38,7 +38,7 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="modal-backdrop" on:click|self={() => dispatch('cancel')}>
   <form class="card modal" on:submit|preventDefault={() => dispatch('save')}>
-    <h2>{title}</h2>
+    <h2 class="modal-title">{title}</h2>
     <fieldset disabled={readonly}>
     <!-- order: purpose -> association -> district -> institute (matches android form) -->
     <div class="field"><label for="purp">Purpose</label><Dropdown bind:value={editing.purpose} options={PURPOSES} /></div>
@@ -56,7 +56,7 @@
     <div class="field"><label for="dist">District</label><Dropdown bind:value={editing.district} options={DISTRICTS} /></div>
     {#if editing.district === 'Dhaka'}
       <div class="field">
-        <label for="metro">Dhaka sub-option</label>
+        <label for="metro">Dhaka area</label>
         <Dropdown id="metro" bind:value={editing.dhaka_metro} options={[[true, 'Inside metro'], [false, 'Outside metro']]} />
       </div>
     {/if}
@@ -64,11 +64,11 @@
       <InstituteInput bind:value={editing.institute} association={editing.association} purpose={editing.purpose} pastNames={pastInstituteNames} {readonly} />
     </div>
     <div class="field">
-      <label for="ref">Ref no</label>
+      <label for="ref">Reference no</label>
       <input id="ref" type="text" list="visit-ref-list" bind:value={editing.ref_no} on:input={refNoChanged} />
       <datalist id="visit-ref-list">{#each refOptions as r}<option value={r} />{/each}</datalist>
     </div>
-    <div class="field"><label for="refd">Ref date</label><input id="refd" type="date" bind:value={editing.ref_date} /></div>
+    <div class="field"><label for="refd">Reference date</label><input id="refd" type="date" bind:value={editing.ref_date} /></div>
     <div class="row">
       <div class="field"><label for="sd">Start date</label><input id="sd" type="date" bind:value={editing.start_date} required /></div>
       <div class="field"><label for="ed">End date</label><input id="ed" type="date" bind:value={editing.end_date} min={editing.start_date} required /></div>
@@ -90,12 +90,8 @@
 </div>
 
 <style>
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 420px; max-height: 90vh; overflow: auto; }
   fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
-  .seg { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 3px; }
-  .seg button { flex: 1; border: none; background: none; padding: 6px 10px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 700; color: var(--muted); }
-  .seg button.active { background: var(--primary); color: var(--on-primary); }
+  /* monitoring-type buttons share the row equally; disabled in read-only view */
+  .seg button { flex: 1; }
   .seg button:disabled { opacity: 0.6; cursor: not-allowed; }
 </style>

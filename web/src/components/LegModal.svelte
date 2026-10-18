@@ -18,7 +18,7 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="modal-backdrop" on:click|self={() => dispatch('cancel')}>
   <form class="card modal" on:submit|preventDefault={() => dispatch('save')}>
-    <h2>{legForm.id ? 'Edit' : 'Add'} travel</h2>
+    <h2 class="modal-title">{legForm.id ? 'Edit' : 'Add'} travel</h2>
     <div class="row">
       <div class="field"><label for="dd">Departure date</label><input id="dd" type="date" bind:value={legForm.dep_date} required /></div>
       <div class="field"><label for="dt">Time</label><input id="dt" type="time" bind:value={legForm.dep_time} required /></div>
@@ -55,8 +55,3 @@
   </form>
 </div>
 
-<style>
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 420px; max-height: 90vh; overflow: auto; }
-</style>

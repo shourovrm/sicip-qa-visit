@@ -49,8 +49,8 @@
   }
   async function saveNewVisit() {
     err = ''
-    if (newVisitDraft.end_date < newVisitDraft.start_date) { err = 'End date must be on/after start date'; return }
-    if (newVisitDraft.purpose === 'Monitoring Visit' && !newVisitDraft.visit_type) { err = 'Pick Surprise visit or QA visit'; return }
+    if (newVisitDraft.end_date < newVisitDraft.start_date) { err = 'End date must not be before the start date'; return }
+    if (newVisitDraft.purpose === 'Monitoring Visit' && !newVisitDraft.visit_type) { err = 'Choose Surprise visit or QA visit'; return }
     try {
       const d = newVisitDraft
       const patch = {
@@ -96,21 +96,21 @@
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div class="modal-backdrop" on:click|self={() => dispatch('cancel')}>
     <form class="card modal" on:submit|preventDefault={start}>
-      <h2>Start tour</h2>
+      <h2 class="modal-title">Start tour</h2>
       <div class="row">
         <div class="field"><label for="st-d">Start date</label><input id="st-d" type="date" bind:value={startDate} required /></div>
         <div class="field"><label for="st-t">Start time</label><input id="st-t" type="time" bind:value={startTime} required /></div>
       </div>
 
       <div class="field">
-        <span class="field-label">Attach scheduled visits (optional)</span>
+        <span class="field-label text-sm muted">Attach scheduled visits (optional)</span>
         {#each candidates as v (v.id)}
-          <label class="check-row">
+          <label class="check-row text-sm">
             <input type="checkbox" checked={selected.has(v.id)} on:change={() => toggle(v.id)} />
             {v.institute} · {v.district} · {v.start_date}
           </label>
         {/each}
-        <button type="button" class="btn" on:click={openNewVisit}>+ New visit</button>
+        <button type="button" class="btn" on:click={openNewVisit}>New visit</button>
       </div>
 
       <div class="field">
@@ -128,9 +128,6 @@
 {/if}
 
 <style>
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 420px; max-height: 90vh; overflow: auto; }
-  .check-row { display: block; font-weight: 400; font-size: 14px; margin: 6px 0; }
-  .field-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .check-row { display: block; font-weight: 400; margin: 8px 0; }
+  .field-label { display: block; font-weight: 600; margin-bottom: 4px; }
 </style>

@@ -52,7 +52,7 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="modal-backdrop" on:click|self={() => dispatch('cancel')}>
   <form class="card modal" on:submit|preventDefault={finish}>
-    <h2>End tour</h2>
+    <h2 class="modal-title">End tour</h2>
     <div class="row">
       <div class="field"><label for="et-d">End date</label><input id="et-d" type="date" bind:value={endDate} required /></div>
       <div class="field"><label for="et-t">End time</label><input id="et-t" type="time" bind:value={endTime} required /></div>
@@ -60,7 +60,7 @@
     {#if endBeforeStart}<p class="err">End must be after tour start</p>{/if}
 
     {#if primary === null}
-      <p class="muted">No visits attached -- this tour will end with none.</p>
+      <p class="muted">No visit attached. The tour ends without one.</p>
     {:else}
       <p>Primary visit: {primary.institute}</p>
       <div class="field">
@@ -82,9 +82,3 @@
     </div>
   </form>
 </div>
-
-<style>
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 420px; max-height: 90vh; overflow: auto; }
-</style>
