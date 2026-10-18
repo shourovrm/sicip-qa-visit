@@ -6,6 +6,7 @@
   import { CATEGORY_LABELS, suggestedNights, suggestedFood } from '../lib/scoring.js'
   import { institutesForTrip } from '../lib/billsnapshot.js'
   import Dropdown from '../components/Dropdown.svelte'
+  import Pill from '../components/Pill.svelte'
 
   let trips = []
   let visits = []
@@ -67,7 +68,8 @@
         <div>
           <!-- every institute of the tour, primary first -- same title Bills shows -->
           <b>{institutesForTrip(trip.id, visits).join(', ') || 'Tour'}</b>
-          <span class="muted"> — {trip.status} — started {new Date(trip.started_at).toLocaleDateString()}</span>
+          <Pill tone={trip.status === 'active' ? 'visit' : 'office'}>{trip.status === 'active' ? 'Active' : 'Finished'}</Pill>
+          <span class="muted text-sm">Started {new Date(trip.started_at).toLocaleDateString()}</span>
         </div>
         <span class="muted">{openTripId === trip.id ? '▲' : '▼'}</span>
       </div>
@@ -86,7 +88,7 @@
             {/if}
           {/if}
 
-          <h3>Travel details</h3>
+          <h3 class="eyebrow">Travel details</h3>
           <table>
             <thead><tr><th>Dep</th><th>Arr</th><th>Mode</th><th>Class</th><th>Fare</th><th>Remarks</th></tr></thead>
             <tbody>
@@ -110,11 +112,10 @@
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
   .trip { margin-bottom: 12px; padding: 0; overflow: hidden; }
-  .trip > .spread { padding: 14px 16px; cursor: pointer; }
+  .trip > .spread { padding: 12px 16px; cursor: pointer; }
   .body { padding: 0 16px 16px; border-top: 1px solid var(--outline); }
+  .body .eyebrow { margin: 16px 0 8px; }
   .cat-row { align-items: flex-end; margin: 12px 0; }
   .derived { padding-bottom: 8px; }
-  h3 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
 </style>

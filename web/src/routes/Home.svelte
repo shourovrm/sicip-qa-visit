@@ -175,8 +175,8 @@
   // same create-branch shape as Visits.svelte's startCreate/save (no auto category, status scheduled)
   async function saveVisit() {
     saveErr = ''
-    if (editing.end_date < editing.start_date) { saveErr = 'End date must be on/after start date'; return }
-    if (editing.purpose === 'Monitoring Visit' && !editing.visit_type) { saveErr = 'Pick Surprise visit or QA visit'; return }
+    if (editing.end_date < editing.start_date) { saveErr = 'End date must not be before the start date'; return }
+    if (editing.purpose === 'Monitoring Visit' && !editing.visit_type) { saveErr = 'Choose Surprise visit or QA visit'; return }
     try {
       const patch = {
         institute: editing.institute, association: editing.association, district: editing.district,
@@ -201,11 +201,11 @@
   <p class="muted">Loading…</p>
 {:else}
   <div class="row-wrap stats">
-    <div class="card stat"><b>{myPoints}</b><span class="muted">My points</span></div>
-    <div class="card stat"><b>#{myRankPos || '—'} / {$officers.length}</b><span class="muted">Rank</span></div>
-    <div class="card stat"><b>{visitCount}</b><span class="muted">Visits</span></div>
+    <div class="card stat"><b class="stat-value">{myPoints}</b><span class="muted text-sm">My points</span></div>
+    <div class="card stat"><b class="stat-value">#{myRankPos || '—'} / {$officers.length}</b><span class="muted text-sm">Rank</span></div>
+    <div class="card stat"><b class="stat-value">{visitCount}</b><span class="muted text-sm">Visits</span></div>
   </div>
-  <p class="muted month">This month: {monthVisits} visits · {monthPoints} pts</p>
+  <p class="muted text-sm month">This month: {monthVisits} visits · {monthPoints} pts</p>
 
   {#if !activeTrip}
     <button class="btn btn-primary start-tour-btn" on:click={() => openStartTour()}>Start tour</button>
@@ -213,57 +213,57 @@
 
   {#if activeTrip}
     <div class="card active-trip">
-      <div class="label">Active tour</div>
-      <h2>{activeTripVisit?.institute ?? 'Ad-hoc tour'}</h2>
+      <div class="eyebrow">Active tour</div>
+      <h2>{activeTripVisit?.institute ?? 'Tour without a visit'}</h2>
       <p>Started {new Date(activeTrip.started_at).toLocaleString()} · {legs.length} travels</p>
       <div class="row active-actions">
         <button class="btn btn-secondary" on:click={() => newLeg(activeTrip.id)}>Add travel</button>
-        <button class="btn btn-secondary" on:click={() => (showTravels = true)}>Travels <span class="badge">{legs.length}</span></button>
+        <button class="btn btn-secondary" on:click={() => (showTravels = true)}>Travels <span class="badge text-xs">{legs.length}</span></button>
         <button class="btn btn-secondary" on:click={addVisitToTrip}>Add visit</button>
       </div>
 
       <div class="notes">
         {#each activities as a (a.id)}
-          <p class="muted note-row">{a.at.slice(0, 16).replace('T', ' ')} — {a.note}</p>
+          <p class="muted text-sm note-row">{a.at.slice(0, 16).replace('T', ' ')} · {a.note}</p>
         {/each}
         <div class="row">
-          <input type="text" placeholder="Quick note" bind:value={noteText} on:keydown={(e) => e.key === 'Enter' && addNote()} />
-          <button class="btn btn-secondary" on:click={addNote}>Add</button>
+          <input type="text" placeholder="Note" bind:value={noteText} on:keydown={(e) => e.key === 'Enter' && addNote()} />
+          <button class="btn btn-secondary" on:click={addNote}>Add note</button>
         </div>
       </div>
 
       <button class="btn btn-primary end-tour-btn" on:click={() => (showEndTour = true)}>End tour</button>
     </div>
 
-    {#if ongoing.length}<h2 class="section">Ongoing</h2>{/if}
+    {#if ongoing.length}<h2 class="eyebrow section">Ongoing</h2>{/if}
     {#each ongoing as v (v.id)}
       <div class="card upcoming-row">
         <div>
           <b>{v.institute}</b>
-          <span class="muted">{v.district} · {v.start_date}</span>
+          <span class="muted text-sm">{v.district} · {v.start_date}</span>
         </div>
         <div class="row upcoming-actions">
           {#if v.visit_type === 'qa'}<a class="btn-link" href={visitKitUrl} download="SICIP-QA-visit-templates.zip">Templates</a>{/if}
-          <Pill tone="visit">ONGOING</Pill>
+          <Pill tone="visit">Ongoing</Pill>
         </div>
       </div>
     {/each}
   {/if}
 
-  <h2 class="section">Upcoming visits</h2>
+  <h2 class="eyebrow section">Upcoming visits</h2>
   {#if upcoming.length === 0}
-    <p class="muted">No upcoming visits.</p>
+    <p class="muted">No upcoming visits. Schedule one on the Visits page.</p>
   {:else}
     {#each upcoming as v (v.id)}
       <div class="card upcoming-row">
         <div>
           <b>{v.institute}</b>
-          <span class="muted">{v.district} · {v.start_date}</span>
+          <span class="muted text-sm">{v.district} · {v.start_date}</span>
         </div>
         <div class="row upcoming-actions">
           {#if v.visit_type === 'qa'}<a class="btn-link" href={visitKitUrl} download="SICIP-QA-visit-templates.zip">Templates</a>{/if}
-          <button class="btn-link" on:click={() => scheduleFromCard(v)}>+ Visit</button>
-          <button class="btn btn-primary" on:click={() => openStartTour(v.id)}>Start</button>
+          <button class="btn-link" on:click={() => scheduleFromCard(v)}>Schedule another</button>
+          <button class="btn" on:click={() => openStartTour(v.id)}>Start tour</button>
         </div>
       </div>
     {/each}
@@ -300,23 +300,20 @@
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
   .stats { margin-bottom: 12px; }
-  .stat { flex: 1; min-width: 100px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px; }
-  .stat b { font-size: 22px; }
-  .stat span { font-size: 12px; }
+  .stat { flex: 1; min-width: 100px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; }
   .month { margin: 0 0 16px; }
   .active-trip { background: var(--primary); color: var(--on-primary); margin-bottom: 16px; }
-  .active-trip .label { font-size: 11px; letter-spacing: 0.03em; text-transform: uppercase; opacity: 0.85; }
-  .active-trip h2 { margin: 4px 0; font-size: 18px; }
+  .active-trip .eyebrow { color: inherit; opacity: 0.85; }
+  .active-trip h2 { margin: 4px 0; }
   .active-trip p { margin: 0 0 12px; opacity: 0.85; }
   .active-actions { gap: 8px; }
-  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 5px; margin-left: 4px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .notes { margin: 12px 0; }
-  .note-row { margin: 0 0 4px; font-size: 13px; }
+  .note-row { margin: 0 0 4px; }
   .end-tour-btn { width: 100%; }
   .start-tour-btn { margin-bottom: 16px; }
-  .section { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin: 16px 0 8px; }
+  .section { margin: 16px 0 8px; }
   .upcoming-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .upcoming-actions { gap: 8px; }
 </style>

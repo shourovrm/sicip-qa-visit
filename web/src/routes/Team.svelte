@@ -44,9 +44,11 @@
 
 <h1>Team</h1>
 
-<div class="seg">
-  <button class:active={tab === 'status'} on:click={() => (tab = 'status')}>Status</button>
-  <button class:active={tab === 'rank'} on:click={() => (tab = 'rank')}>Rank</button>
+<div class="tools">
+  <div class="seg">
+    <button class:active={tab === 'status'} on:click={() => (tab = 'status')}>Status</button>
+    <button class:active={tab === 'rank'} on:click={() => (tab = 'rank')}>Rank</button>
+  </div>
 </div>
 
 {#if loading}
@@ -66,9 +68,11 @@
     </tbody>
   </table>
 {:else}
-  <div class="seg" style="margin-bottom:12px">
-    <button class:active={period === 'overall'} on:click={() => (period = 'overall')}>Overall</button>
-    <button class:active={period === 'lastmonth'} on:click={() => (period = 'lastmonth')}>Last month</button>
+  <div class="tools">
+    <div class="seg">
+      <button class:active={period === 'overall'} on:click={() => (period = 'overall')}>Overall</button>
+      <button class:active={period === 'lastmonth'} on:click={() => (period = 'lastmonth')}>Last month</button>
+    </div>
   </div>
   <table class="card">
     <thead><tr><th>#</th><th>Officer</th><th>Points</th></tr></thead>
@@ -81,9 +85,6 @@
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
-  .seg { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 3px; margin-bottom: 16px; }
-  .seg button { border: none; background: none; padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 700; color: var(--muted); }
-  .seg button.active { background: var(--primary); color: var(--on-primary); }
+  .tools { margin-bottom: 16px; }
   tr.me td { background: var(--status-visit-bg); font-weight: 700; }
 </style>

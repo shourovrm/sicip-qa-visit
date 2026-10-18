@@ -79,11 +79,11 @@
 
   async function save() {
     saveErr = ''
-    if (editing.end_date < editing.start_date) { saveErr = 'End date must be on/after start date'; return }
+    if (editing.end_date < editing.start_date) { saveErr = 'End date must not be before the start date'; return }
     // a new Monitoring Visit visit picks Surprise or QA up front -- it decides which report
     // template the visit gets (reporttemplate.js templateFor), so it can't be left blank.
     if (!editing.id && editing.purpose === 'Monitoring Visit' && !editing.visit_type) {
-      saveErr = 'Pick Surprise visit or QA visit'
+      saveErr = 'Choose Surprise visit or QA visit'
       return
     }
     try {
@@ -128,7 +128,7 @@
 
   function deleteMessage(v, tour) {
     if (!v.trip_id) return `Delete visit "${v.institute}"?`
-    if (!tour) return `Delete visit "${v.institute}"? It's part of a tour -- deleting removes it from the tour.`
+    if (!tour) return `Delete visit "${v.institute}"? It is part of a tour. Deleting removes it from the tour.`
     const travels = tour.travelCount > 0 ? ` and its ${tour.travelCount} travel${tour.travelCount === 1 ? '' : 's'}` : ''
     return `Delete visit "${v.institute}"? It is the only visit of its tour, so the tour${travels} will be deleted too.`
   }
@@ -150,30 +150,36 @@
     <button class:active={tab === 'done'} on:click={() => (tab = 'done')}>Completed</button>
   </div>
   <div class="seg">
-    <button class:active={scope === 'mine'} on:click={() => (scope = 'mine')}>Personal</button>
+    <button class:active={scope === 'mine'} on:click={() => (scope = 'mine')}>Mine</button>
     <button class:active={scope === 'team'} on:click={() => (scope = 'team')}>Team</button>
   </div>
   {#if tab === 'scheduled'}
-    <button class="btn btn-primary" on:click={startCreate}>＋ Schedule visit</button>
+    <button class="btn btn-primary" on:click={startCreate}>Schedule visit</button>
   {/if}
 </div>
 
 <div class="card row-wrap filters">
-  <input type="text" bind:value={fSearch} placeholder="Search" />
+  <input class="w-search" type="text" bind:value={fSearch} placeholder="Search visits" />
   <Dropdown bind:value={fDistrict} options={DISTRICTS} placeholder="All districts" />
   <Dropdown bind:value={fCategory} options={Object.entries(CATEGORY_LABELS)} placeholder="All categories" />
   <Dropdown bind:value={fPurpose} options={PURPOSES} placeholder="All purposes" />
   {#if scope === 'team'}
     <Dropdown bind:value={fOfficer} options={$officers.map((o) => [o.id, o.name])} placeholder="All officers" />
   {/if}
-  <input type="date" bind:value={fFrom} title="From" />
-  <input type="date" bind:value={fTo} title="To" />
+  <div class="date-filter">
+    <label class="text-sm" for="f-from">From</label>
+    <input id="f-from" class="w-date" type="date" bind:value={fFrom} />
+  </div>
+  <div class="date-filter">
+    <label class="text-sm" for="f-to">To</label>
+    <input id="f-to" class="w-date" type="date" bind:value={fTo} />
+  </div>
 </div>
 
 {#if loading}
   <p class="muted">Loading…</p>
 {:else}
-  <p class="muted summary">{filtered.length} visits · {summaryPts} pts</p>
+  <p class="muted text-sm summary">{filtered.length} visits · {summaryPts} pts</p>
   <table class="card">
     <thead>
       <tr>
@@ -196,7 +202,7 @@
           <td>
             {#if canEdit(v)}
               <button class="btn-link" on:click={() => startEdit(v)}>Edit</button>
-              <button class="btn-link" on:click={() => del(v)}>Delete</button>
+              <button class="btn-link danger" on:click={() => del(v)}>Delete</button>
             {:else}
               <button class="btn-link" on:click={() => view(v)}>View</button>
             {/if}
@@ -213,12 +219,9 @@
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
   .tabs { justify-content: space-between; margin-bottom: 12px; }
-  .seg { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 3px; }
-  .seg button { border: none; background: none; padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 700; color: var(--muted); }
-  .seg button.active { background: var(--primary); color: var(--on-primary); }
-  .filters { margin-bottom: 16px; }
-  .summary { margin: -4px 0 8px; }
-  .filters :global(select), .filters input { width: auto; }
+  .filters { margin-bottom: 16px; align-items: flex-end; }
+  .date-filter { display: flex; flex-direction: column; gap: 4px; }
+  .summary { margin: 0 0 8px; }
+  .filters :global(select) { width: auto; }
 </style>
