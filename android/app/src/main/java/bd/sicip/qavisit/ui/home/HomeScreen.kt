@@ -43,7 +43,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
 import bd.sicip.qavisit.ui.common.SectionLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -143,14 +142,12 @@ fun HomeScreen(
 
     Scaffold(
         floatingActionButton = {
-            // active tour: hero's End tour is the primary
-            if (state.activeTrip == null) {
-                FloatingActionButton(
-                    onClick = onScheduleVisit,
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                ) { Icon(Icons.Filled.Add, contentDescription = "Schedule visit") }
-            }
+            // always shown, also during a tour -- user kept the v1.24 Home (2026-10-18)
+            FloatingActionButton(
+                onClick = onScheduleVisit,
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            ) { Icon(Icons.Filled.Add, contentDescription = "Schedule visit") }
         },
     ) { innerPadding ->
         if (state.loading) return@Scaffold
@@ -518,11 +515,17 @@ private fun OngoingVisitCard(
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(visit.institute, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${visit.purpose} · ${visit.district} · ${visit.startDate}",
+                        "${visit.purpose} · ${visit.district}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        visit.startDate,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                     )
                 }
                 StatusPill("Ongoing", StatusPair(bg = MaterialTheme.colorScheme.primaryContainer, ink = MaterialTheme.colorScheme.onPrimaryContainer))
@@ -586,22 +589,42 @@ private fun UpcomingVisitCard(visit: Visit, onClick: () -> Unit, onAddAnother: (
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(visit.institute, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${visit.purpose} · ${visit.district} · ${visit.startDate}",
+                        "${visit.purpose} · ${visit.district}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Text(
+                        visit.startDate,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
-                StatusPill("Scheduled", LocalStatusColors.current.onVisit)
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                TextButton(onClick = onAddAnother) { Text("Schedule another") }
-                FilledTonalButton(onClick = onStart) { Text("Start tour") }
+                // compact v1.24 column: pill over two small pill buttons. 32dp buttons are a
+                // deliberate exception to the 40dp rule (user, 2026-10-18); gate exempts this file.
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusPill("Scheduled", LocalStatusColors.current.onVisit)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(
+                            onClick = onAddAnother,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            shape = CircleShape,
+                            modifier = Modifier.height(32.dp),
+                        ) { Text("Visit", style = MaterialTheme.typography.labelMedium) }
+                        Button(
+                            onClick = onStart,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            shape = CircleShape,
+                            modifier = Modifier.height(32.dp),
+                        ) { Text("Start", style = MaterialTheme.typography.labelMedium) }
+                    }
+                }
             }
             if (visit.visitType == "qa") VisitKitLine()
         }

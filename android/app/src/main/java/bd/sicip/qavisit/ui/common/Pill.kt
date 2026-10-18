@@ -1,4 +1,5 @@
-// status pill: rounded 99dp chip in LocalStatusColors tones (DESIGN.md "derived state only").
+// status pill: rounded chip in LocalStatusColors tones (DESIGN.md "derived state only").
+// source text stays sentence case; shown uppercase like SectionLabel (user kept the v1.24 look).
 package bd.sicip.qavisit.ui.common
 
 import androidx.compose.foundation.background
@@ -14,7 +15,7 @@ import bd.sicip.qavisit.ui.theme.StatusPair
 @Composable
 fun StatusPill(text: String, colors: StatusPair, modifier: Modifier = Modifier) {
     Text(
-        text = text,
+        text = text.uppercase(),
         color = colors.ink,
         style = MaterialTheme.typography.labelSmall,
         maxLines = 1,

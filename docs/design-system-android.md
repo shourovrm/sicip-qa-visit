@@ -22,15 +22,15 @@ Page padding 16dp (compact). Card padding 16dp (hero and header cards 20dp). Lis
 
 ## Controls
 Shapes: token home is `ui/theme/Shape.kt` (`SicipShapes`: extraSmall 4, small 8, medium 12, large 16, extraLarge 28) set on `MaterialTheme(shapes = …)`. Cards use `MaterialTheme.shapes.large`; inputs and small boxes `MaterialTheme.shapes.small` or `.medium`; pills and buttons `CircleShape`. No `RoundedCornerShape(` outside `ui/theme`.
-Heights: filled/tonal/outlined buttons 48dp when full width, otherwise the M3 default (40dp min); never below 40dp. Icon buttons 48dp target (`IconButton` default); never `.size(44.dp)` or `.height(32.dp)` on a tappable. Text fields: M3 default 56dp.
-Emphasis: ONE filled orange (`tertiary`) button per screen = the screen's primary action. Every other button is `FilledTonalButton` (primaryContainer), `OutlinedButton` or `TextButton`. The Home FAB (orange) is Home's primary; it hides while a tour is active, when the hero's `End tour` is the primary. Destructive actions: `error` colours plus an `AlertDialog` confirm.
-Status: `StatusPill` with `LocalStatusColors` only; pill text in sentence case (`Ongoing`, `Scheduled`, `Admin`). Status colours never on running text; `error` only for validation messages and destructive buttons.
+Heights: filled/tonal/outlined buttons 48dp when full width, otherwise the M3 default (40dp min); never below 40dp, with one recorded exception: Home's upcoming card keeps its two 32dp pill buttons (user decision 2026-10-18, gate exempts HomeScreen.kt). Icon buttons 48dp target (`IconButton` default); never `.size(44.dp)` or `.height(32.dp)` on any other tappable. Text fields: M3 default 56dp.
+Emphasis: ONE filled orange (`tertiary`) button per screen = the screen's primary action. Every other button is `FilledTonalButton` (primaryContainer), `OutlinedButton` or `TextButton`. Home is the recorded exception: the orange FAB is always shown, each upcoming card has a small orange `Start`, and the hero has orange `End tour` (user kept the v1.24 Home, 2026-10-18). Destructive actions: `error` colours plus an `AlertDialog` confirm.
+Status: `StatusPill` with `LocalStatusColors` only; source text in sentence case (`Ongoing`, `Scheduled`, `Admin`); `StatusPill` shows it uppercase, like `SectionLabel` (user kept the v1.24 look, 2026-10-18). Status colours never on running text; `error` only for validation messages and destructive buttons.
 
 ## Colour
 Tokens: `ui/theme/Color.kt` and the two schemes in `Theme.kt`, unchanged. No `Color(0x` outside `ui/theme`. Dark theme follows the existing schemes.
 
 ## Layout of Home
-Stat tiles row, month line, hero card when a tour is active (title titleLarge, eyebrow via `SectionLabel`, tonal `Add travel` / `Add visit` / `Travels`, orange `End tour`), `SectionLabel("Ongoing")` and `SectionLabel("Upcoming")` lists. Upcoming card actions: `FilledTonalButton` `Start tour` (40dp) and `TextButton` `Schedule another`; no orange inside cards. FAB only when no tour is active. Teaching card when nothing is scheduled stays.
+Stat tiles row, month line, hero card when a tour is active (title titleLarge, eyebrow via `SectionLabel`, tonal `Add travel` / `Add visit` / `Travels`, orange `End tour`), `SectionLabel("Ongoing")` and `SectionLabel("Upcoming")` lists. Upcoming card: title, then `purpose · district`, then the date on its own line; right column = `Scheduled` pill over two 32dp pill buttons, outlined `Visit` and orange `Start`. FAB always shown. Teaching card when nothing is scheduled stays.
 
 ## Layout of list screens (Visits, Team, Reports, Bills)
 `TwoTabRow` tabs, filter chips, cards 16dp apart. One primary: Visits = FAB schedule, Reports = New report FAB, Bills = `Submit bill`. Row actions are `TextButton`s; delete in `error` colour with confirm.

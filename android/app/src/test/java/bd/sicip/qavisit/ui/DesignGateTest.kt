@@ -24,6 +24,9 @@ class DesignGateTest {
         val violations = mutableListOf<String>()
         for (line in UiSourceScanner.codeLines()) {
             if (line.text.trimStart().startsWith("import ")) continue
+            // Home's upcoming card keeps its 32dp pill buttons on purpose (user decision 2026-10-18)
+            val heightExempt = line.path.endsWith("ui/home/HomeScreen.kt") && ".height(32.dp)" in line.text
+            if (heightExempt) continue
             dpLiteral.findAll(line.text).forEach { match ->
                 if (!isAllowedDp(match.groupValues[1].toDouble())) {
                     violations += "${line.path}:${line.lineNumber}  ${line.text.trim()}"
