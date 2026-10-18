@@ -26,7 +26,7 @@
       <button class:active={current === '/admin'} on:click={() => nav('/admin')}>Admin</button>
     {/if}
   </nav>
-  <div class="who">{$officer?.name ?? ''}</div>
+  <div class="who text-sm">{$officer?.name ?? ''}</div>
 </header>
 
 <style>
@@ -46,12 +46,13 @@
     border: none;
     color: var(--on-primary);
     opacity: 0.75;
-    padding: 8px 12px;
+    height: var(--control-h);
+    padding: 0 12px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-weight: 700;
     white-space: nowrap;
   }
   nav button.active { opacity: 1; background: var(--accent); color: var(--on-accent); }
-  .who { font-size: 13px; opacity: 0.85; }
+  .who { opacity: 0.85; }
 </style>

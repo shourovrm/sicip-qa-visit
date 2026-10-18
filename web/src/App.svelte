@@ -42,5 +42,5 @@
 
 <style>
   .loading { padding: 40px; text-align: center; color: var(--muted); }
-  main { padding: 20px 28px; }
+  main { padding: 20px 24px; }
 </style>

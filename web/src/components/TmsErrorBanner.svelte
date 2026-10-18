@@ -32,7 +32,7 @@
 </script>
 
 {#if summary}
-  <button class="tms-banner" on:click={() => (open = true)}>
+  <button class="tms-banner text-sm" on:click={() => (open = true)}>
     TMS API changed: {summary.n} error kinds since {summary.firstDay}, latest {summary.latest.endpoint} ({summary.latest.detail})
   </button>
 {/if}
@@ -41,8 +41,8 @@
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div class="modal-backdrop" on:click|self={() => (open = false)}>
-    <div class="card modal">
-      <h2>TMS API errors</h2>
+    <div class="modal">
+      <h2 class="modal-title">TMS API errors</h2>
       <table>
         <thead><tr><th>Day</th><th>Endpoint</th><th>Kind</th><th>Detail</th><th>App</th></tr></thead>
         <tbody>
@@ -65,7 +65,7 @@
 
 <style>
   .tms-banner {
-    display: block; width: 100%; border: 0; padding: 10px 20px; cursor: pointer;
-    background: #c62828; color: #fff; font: inherit; text-align: left;
+    display: block; width: 100%; border: 0; padding: 8px 20px; cursor: pointer;
+    background: var(--danger); color: var(--on-danger); font: inherit; text-align: left;
   }
 </style>

@@ -64,10 +64,10 @@
     <ul class="menu" role="listbox">
       {#each shown as option, index (option.value)}
         <!-- mousedown, not click: it lands before the input's blur closes the list -->
-        <li role="option" aria-selected={index === highlighted} class:highlighted={index === highlighted}
+        <li role="option" class="text-sm" aria-selected={index === highlighted} class:highlighted={index === highlighted}
           on:mousedown|preventDefault={() => pick(option)} on:mouseenter={() => (highlighted = index)}>
           <span class="value">{option.value}</span>
-          {#if option.label}<span class="tag">{option.label}</span>{/if}
+          {#if option.label}<span class="tag text-xs">{option.label}</span>{/if}
         </li>
       {/each}
     </ul>
@@ -80,14 +80,14 @@
   .menu {
     position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 2px);
     margin: 0; padding: 4px 0; list-style: none; max-height: 280px; overflow-y: auto;
-    background: var(--surface); border: 1px solid var(--outline); border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-input);
     box-shadow: 0 10px 24px rgba(20, 20, 60, 0.16);
   }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; cursor: pointer; font-size: 14px; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; cursor: pointer; }
   li.highlighted { background: var(--status-visit-bg); color: var(--status-visit-fg); }
   .value { overflow-wrap: anywhere; }
   .tag {
-    flex: none; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px;
+    flex: none; font-weight: 600; padding: 0 8px; border-radius: var(--radius-pill);
     background: var(--status-office-bg); color: var(--status-office-fg);
   }
 </style>

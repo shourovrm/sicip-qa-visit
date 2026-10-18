@@ -14,7 +14,7 @@
   // supabase puts failures in the url hash (e.g. otp_expired) — surface them
   const hash = new URLSearchParams(location.hash.slice(1))
   if (hash.get('error_code') === 'otp_expired')
-    error = 'That reset link was already used or expired — request a new one below.'
+    error = 'That reset link was used or expired. Request a new one below.'
   else if (hash.get('error_description'))
     error = hash.get('error_description').replace(/\+/g, ' ')
 
@@ -45,7 +45,7 @@
   <div class="card">
     <h1>Reset password</h1>
     {#if done}
-      <p>Done. Redirecting…</p>
+      <p>Password set. Opening the app…</p>
     {:else if $session}
       <div class="field">
         <label for="np">New password</label>
@@ -58,7 +58,7 @@
       {#if error}<p class="err">{error}</p>{/if}
       <button class="btn btn-primary" disabled={busy} on:click={setPassword}>Set password</button>
     {:else}
-      <p class="muted">Enter your account email, we'll send a reset link.</p>
+      <p class="muted">Enter your account email to get a reset link.</p>
       <div class="field">
         <label for="re">Email</label>
         <input id="re" type="email" bind:value={email} autocomplete="username" />
@@ -72,6 +72,5 @@
 <style>
   .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--canvas); }
   .card { width: 320px; }
-  h1 { font-size: 20px; color: var(--primary); margin: 0 0 16px; }
   .btn { width: 100%; }
 </style>

@@ -40,7 +40,7 @@ export async function requestPasswordReset(email) {
   })
   // gotrue empty-body failures surface as message "{}" — translate to something human
   if (error && (!error.message || error.message === '{}'))
-    error.message = 'Could not send the email. Likely a mail (SMTP) configuration problem — tell the admin.'
+    error.message = 'Could not send the email. Tell the admin.'
   return error
 }
 

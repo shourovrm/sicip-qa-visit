@@ -1,4 +1,4 @@
-<!-- email/password login + "forgot password" request-reset toggle. terse copy. -->
+<!-- email/password login + "reset password" request toggle. terse copy. -->
 <script>
   import { signIn, requestPasswordReset } from '../lib/auth.js'
 
@@ -37,11 +37,11 @@
         <input id="pw" type="password" bind:value={password} required autocomplete="current-password" />
       </div>
       {#if error}<p class="err">{error}</p>{/if}
-      <button class="btn btn-primary" type="submit" disabled={busy}>Log in</button>
-      <button type="button" class="btn-link forgot" on:click={() => { mode = 'forgot'; error = '' }}>Forgot password?</button>
+      <button class="btn btn-primary" type="submit" disabled={busy}>Sign in</button>
+      <button type="button" class="btn-link forgot" on:click={() => { mode = 'forgot'; error = '' }}>Reset password</button>
     {:else if sentTo}
       <p>Reset link sent to <b>{sentTo}</b>. Check your inbox.</p>
-      <button type="button" class="btn-link" on:click={() => { mode = 'login'; sentTo = '' }}>Back to login</button>
+      <button type="button" class="btn-link" on:click={() => { mode = 'login'; sentTo = '' }}>Back to sign in</button>
     {:else}
       <div class="field">
         <label for="remail">Account email</label>
@@ -49,7 +49,7 @@
       </div>
       {#if error}<p class="err">{error}</p>{/if}
       <button class="btn btn-primary" type="submit" disabled={busy}>Send reset link</button>
-      <button type="button" class="btn-link forgot" on:click={() => { mode = 'login'; error = '' }}>Back to login</button>
+      <button type="button" class="btn-link forgot" on:click={() => { mode = 'login'; error = '' }}>Back to sign in</button>
     {/if}
   </form>
 </div>
@@ -57,7 +57,6 @@
 <style>
   .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--canvas); }
   form { width: 320px; }
-  h1 { font-size: 20px; color: var(--primary); margin: 0 0 16px; }
   .btn { width: 100%; }
-  .forgot { display: block; margin-top: 10px; text-align: center; width: 100%; }
+  .forgot { display: block; margin-top: 12px; text-align: center; width: 100%; }
 </style>

@@ -43,18 +43,14 @@
 <SuggestInput id="inst" bind:value {options} required disabled={readonly} />
 {#if wantsTms && !readonly}
   {#if !$tmsSession}
-    <p class="muted hint">Sign in to TMS on <a href="#/profile">Profile</a> to pick institutes from TMS.</p>
+    <p class="hint">Sign in to TMS on <a href="#/profile">Profile</a> to pick institutes from TMS.</p>
   {:else if loading}
-    <p class="muted hint">Loading TMS institutes…</p>
+    <p class="hint">Loading TMS institutes…</p>
   {:else if tmsError}
-    <p class="muted hint">TMS institutes unavailable: {tmsError}</p>
+    <p class="hint">TMS institutes unavailable: {tmsError}</p>
   {:else if hasTmsOptions}
-    <p class="muted hint">Institutes tagged TMS come from the TMS list for {association}.</p>
+    <p class="hint">Institutes tagged TMS come from the TMS list for {association}.</p>
   {:else}
-    <p class="muted hint">No TMS institutes found for {association}.</p>
+    <p class="hint">No TMS institutes found for {association}.</p>
   {/if}
 {/if}
-
-<style>
-  .hint { margin: 4px 0 0; font-size: 12px; }
-</style>
