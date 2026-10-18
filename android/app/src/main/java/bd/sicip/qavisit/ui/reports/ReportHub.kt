@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
@@ -55,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import bd.sicip.qavisit.data.db.AppDb
+import bd.sicip.qavisit.ui.theme.LocalToneColors
 import bd.sicip.qavisit.data.db.Visit
 import bd.sicip.qavisit.domain.report.tmsLink
 import bd.sicip.qavisit.domain.report.hasSuggestFields
@@ -209,7 +209,7 @@ fun ReportHub(
             if (needsConversion(editor.report)) {
                 item(key = "convert") {
                     Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("This report uses the old format", style = MaterialTheme.typography.titleSmall)
                             val gains = if (editor.report.type == REPORT_TYPE_QA) {
                                 "officer, registration and MoU tables, numbered evidence and the new criteria"
@@ -265,7 +265,7 @@ fun ReportHub(
                 Text("Answers move to the new sections (e.g. $example). Old answers the new format no longer asks for stay saved but are not shown. This can't be undone from the app.")
             },
             confirmButton = {
-                Button(onClick = {
+                TextButton(onClick = {
                     showConvertConfirm = false
                     scope.launch {
                         editor.flush()
@@ -289,7 +289,7 @@ fun ReportHub(
             title = { Text("Revert to the old format?") },
             text = { Text("The report goes back to the old questions. Major findings, recommendations, officers, trainers present and job calls are copied back to their old places; the new-format answers stay saved, so you can convert again later.") },
             confirmButton = {
-                Button(onClick = {
+                TextButton(onClick = {
                     showRevertConfirm = false
                     scope.launch {
                         editor.flush()
@@ -365,11 +365,11 @@ private fun sectionGroupLabel(group: String): String = when (group) {
 private fun LetterBadge(letter: String, progress: SectionProgress?) {
     val (bg, fg) = when {
         progress?.flagged == true -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
-        progress?.done == true -> Color(0xFF1C6B38) to Color.White
+        progress?.done == true -> LocalToneColors.current.yes to Color.White
         else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(
-        modifier = Modifier.size(30.dp).background(bg, RoundedCornerShape(9.dp)),
+        modifier = Modifier.size(32.dp).background(bg, MaterialTheme.shapes.small),
         contentAlignment = Alignment.Center,
     ) { Text(letter, color = fg, style = MaterialTheme.typography.labelLarge) }
 }

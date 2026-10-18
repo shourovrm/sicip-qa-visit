@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
@@ -171,7 +170,7 @@ fun ReportReview(
                         onClick = { showSubmitConfirm = true },
                         colors = actionButtonColors(),
                         modifier = Modifier.weight(1.4f).height(48.dp),
-                    ) { Text("Submit") }
+                    ) { Text("Submit report") }
                 } else {
                     // owner may take a submitted report back to draft at any time (no window)
                     OutlinedButton(
@@ -184,7 +183,7 @@ fun ReportReview(
     ) { innerPadding ->
         LazyColumn(
             contentPadding = PaddingValues(16.dp, innerPadding.calculateTopPadding() + 8.dp, 16.dp, innerPadding.calculateBottomPadding() + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             item {
@@ -218,7 +217,7 @@ fun ReportReview(
                 item { Text("Written text", style = MaterialTheme.typography.labelLarge) }
                 items(rewritableLocations) { loc ->
                     Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 "${loc.sectionLetter} · ${loc.label}",
                                 style = MaterialTheme.typography.labelMedium,
@@ -296,7 +295,7 @@ fun ReportReview(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForwardIos,
                             contentDescription = null,
-                            modifier = Modifier.height(14.dp),
+                            modifier = Modifier.height(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -306,9 +305,9 @@ fun ReportReview(
             item {
                 Text(
                     if (editor.report.status != "submitted") {
-                        "After submitting, the report becomes read-only. You can take it back to draft at any time to edit it. The PDF can be shared at any time."
+                        "After submitting, the report becomes read-only. You can take the report back to draft later. The PDF can be shared at any time."
                     } else {
-                        "This report is submitted. You can take it back to draft at any time to edit it. The PDF can be shared at any time."
+                        "This report is submitted. You can take the report back to draft later. The PDF can be shared at any time."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -321,11 +320,11 @@ fun ReportReview(
         AlertDialog(
             onDismissRequest = { if (!submitting) showSubmitConfirm = false },
             title = { Text("Submit report?") },
-            text = { Text("Please check the report before submitting. You can take it back to draft at any time to edit it.") },
+            text = { Text("You can take the report back to draft later.") },
             confirmButton = {
-                Button(
+                TextButton(
                     onClick = {
-                        if (submitting) return@Button
+                        if (submitting) return@TextButton
                         submitting = true
                         scope.launch {
                             editor.submit()
@@ -347,7 +346,7 @@ fun ReportReview(
             title = { Text("Back to draft?") },
             text = { Text("The report moves to In progress so you can edit it. Submit it again when done.") },
             confirmButton = {
-                Button(
+                TextButton(
                     onClick = {
                         showRetractConfirm = false
                         scope.launch {

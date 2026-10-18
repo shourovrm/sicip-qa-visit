@@ -7,7 +7,9 @@
 // card add/remove, flag tick) or editDebounced for free-typed text (spec: debounce ~400ms).
 package bd.sicip.qavisit.ui.reports
 
+import androidx.compose.foundation.shape.CircleShape
 import java.time.LocalTime
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.Warning
 import android.content.Intent
@@ -27,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -98,9 +99,9 @@ fun AnswerButtons(options: List<AnswerOption>, selected: String, readOnly: Boole
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(bg)
-                    .border(1.5.dp, if (isOn) bg else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                    .border(2.dp, if (isOn) bg else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
                     .then(if (readOnly) Modifier else Modifier.clickable { onSelect(if (isOn) "" else opt.id) }),
                 contentAlignment = Alignment.Center,
             ) {
@@ -221,11 +222,11 @@ fun FieldEditor(
                 modifier = Modifier.weight(1f),
             )
             if (value.isNotBlank()) {
-                Button(
+                FilledTonalButton(
                     onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$value"))) },
                     modifier = Modifier.height(48.dp),
                 ) {
-                    Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Call")
                 }
@@ -350,7 +351,7 @@ private fun SingleAnswerChecklistItemCard(
     var remarksOpen by remember(item.id) { mutableStateOf(remarks.isNotBlank()) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("$number. ${item.text}", style = MaterialTheme.typography.bodyLarge)
             AnswerButtons(
                 options = answers,
@@ -383,7 +384,7 @@ private fun PerCourseChecklistItemCard(
     var remarksOpen by remember(item.id) { mutableStateOf(remarks.isNotBlank()) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("$number. ${item.text}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 PerCourseTag()
@@ -455,7 +456,7 @@ fun PerCourseTag(modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(99))
+            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
@@ -521,7 +522,7 @@ fun CardsBlockView(
                     onClick = { editor.editNow(data.withCardAdded(block.key, newCard(block, data))) },
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Add ${block.itemLabel}")
                 }
@@ -584,9 +585,9 @@ private fun InterviewTab(title: String, subtitle: String, selected: Boolean, don
     Column(
         modifier = Modifier
             .width(128.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(bg)
-            .border(1.5.dp, if (selected || done) bg else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .border(2.dp, if (selected || done) bg else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -622,7 +623,7 @@ private fun InterviewCardFields(
             if (looksLikeAnswerChoice(field, templateAnswers)) {
                 val note = block.fields.find { it.noteFor == field.key }
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(field.label, style = MaterialTheme.typography.bodyLarge)
                         AnswerButtons(
                             options = field.choiceOptions(),
@@ -705,7 +706,7 @@ private fun CardEntryView(
     // mismatch = one warning line under the header, not a red card: a tinted card body
     // hurts contrast outdoors (DESIGN.md sunlight rule)
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     when {
@@ -726,7 +727,7 @@ private fun CardEntryView(
             }
             if (mismatch) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                     Text(
                         block.compare.message, // mismatch can only be true when block.compare is non-null
                         color = MaterialTheme.colorScheme.error,
@@ -853,7 +854,7 @@ fun OptionalTag(modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(99))
+            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }

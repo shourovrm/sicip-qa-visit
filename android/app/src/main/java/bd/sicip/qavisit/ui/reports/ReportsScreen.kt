@@ -6,6 +6,8 @@
 // today's + upcoming 7 days, own) + Start.
 package bd.sicip.qavisit.ui.reports
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Flag
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import bd.sicip.qavisit.ui.common.SectionLabel
 import bd.sicip.qavisit.data.db.AppDb
 import bd.sicip.qavisit.data.db.Report
 import bd.sicip.qavisit.data.db.Trip
@@ -257,12 +259,12 @@ private fun ReportCard(report: Report, visit: Visit?, template: ReportTemplate?,
     val flaggedSections = progress?.sections?.values?.count { it.flagged } ?: 0
 
     Card(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChipText(reportTypeLabel(report.type))
                 if (flaggedSections > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Filled.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.height(14.dp))
+                        Icon(Icons.Filled.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.height(16.dp))
                         Text("$flaggedSections", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -304,7 +306,7 @@ private fun AssistChipText(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(99))
+            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
@@ -313,14 +315,14 @@ private fun AssistChipText(text: String) {
 private fun NoReportVisitRow(visit: Visit, onStart: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth(),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(visit.institute, style = MaterialTheme.typography.bodyLarge)
                 Text(visit.purpose, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Button(onClick = onStart, modifier = Modifier.height(40.dp)) { Text("Start report") }
+            FilledTonalButton(onClick = onStart, modifier = Modifier.height(40.dp)) { Text("Start report") }
         }
     }
 }
@@ -349,7 +351,7 @@ private fun NewReportSheet(
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("New report", style = MaterialTheme.typography.titleLarge)
 
-            Text("VISIT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel("Visit")
             if (visits.isEmpty()) {
                 Text(
                     "No matching visits in the last 30 days or the next 7.",
@@ -371,7 +373,7 @@ private fun NewReportSheet(
                 }
             }
 
-            Text("REPORT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel("Report")
             if (selectedVisit == null) {
                 Text("Pick a visit first.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (forcedType != null) {
@@ -396,17 +398,13 @@ private fun NewReportSheet(
                 }
             }
 
-            Button(
+            FilledTonalButton(
                 onClick = {
-                    val visit = selectedVisit ?: return@Button
-                    val type = chosenType ?: return@Button
+                    val visit = selectedVisit ?: return@FilledTonalButton
+                    val type = chosenType ?: return@FilledTonalButton
                     onStart(visit, type)
                 },
                 enabled = selectedVisit != null && chosenType != null && templates.containsKey(chosenType),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                ),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text("Start") }
         }

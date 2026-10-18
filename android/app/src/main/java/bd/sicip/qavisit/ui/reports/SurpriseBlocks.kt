@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import bd.sicip.qavisit.ui.common.SectionLabel
 import bd.sicip.qavisit.domain.report.Field
 import bd.sicip.qavisit.domain.report.RemarkLine
 import bd.sicip.qavisit.domain.report.ReportBlock
@@ -58,7 +60,7 @@ private fun RemarkBullet(line: RemarkLine) {
 private fun ManualRemarksView(block: ReportBlock.Remarks, section: ReportSection, data: ReportData, readOnly: Boolean, editor: ReportEditor) {
     val text = data.remarksText(block.key)
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(block.heading ?: "Remarks", style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 value = text,
@@ -93,7 +95,7 @@ fun RemarksBlockView(block: ReportBlock.Remarks, section: ReportSection, templat
     var draft by remember(block.key) { mutableStateOf("") }
 
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(block.heading ?: "Remarks", style = MaterialTheme.typography.titleSmall)
             if (editing) {
                 OutlinedTextField(
@@ -109,7 +111,7 @@ fun RemarksBlockView(block: ReportBlock.Remarks, section: ReportSection, templat
                         TextButton(onClick = { editor.editNow(editor.data.withRemarksCleared(block.key)); editing = false }) { Text("Reset") }
                     }
                     TextButton(onClick = { editing = false }) { Text("Cancel") }
-                    Button(onClick = {
+                    FilledTonalButton(onClick = {
                         editor.editNow(editor.data.withRemarks(block.key, builtSource, draft.trim()))
                         editing = false
                     }) { Text("Save") }
@@ -187,13 +189,13 @@ fun FindingsBlockView(block: ReportBlock.Findings, template: ReportTemplate, dat
                         },
                     )
                     Column(Modifier.weight(1f).padding(top = 12.dp)) {
-                        if (line.neg) Text("ISSUE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        if (line.neg) SectionLabel("Issue")
                         Text(line.text, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
             if (!readOnly) {
-                Button(
+                FilledTonalButton(
                     enabled = ticked.isNotEmpty(),
                     onClick = { if (box.isBlank()) addSelected() else confirmReplace = true },
                     modifier = Modifier.height(48.dp),

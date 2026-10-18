@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -108,7 +107,7 @@ private fun CriteriaItemCard(
     editor: ReportEditor,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${item.no.orEmpty()} ${item.text}".trim(), style = MaterialTheme.typography.bodyLarge)
             item.evidence?.takeIf { it.isNotBlank() }?.let { evidence ->
                 Text(
@@ -273,7 +272,7 @@ private fun SourceTag(src: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 4.dp, vertical = 1.dp),
     )
 }
@@ -294,10 +293,10 @@ private fun ThreeWayButtons(selected: String, readOnly: Boolean, onSelect: (Stri
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .height(48.dp)
+                    .clip(MaterialTheme.shapes.small)
                     .background(bg)
-                    .border(1.5.dp, if (isOn) bg else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
+                    .border(2.dp, if (isOn) bg else MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
                     .then(if (readOnly) Modifier else Modifier.clickable { onSelect(if (isOn) "" else id) }),
                 contentAlignment = Alignment.Center,
             ) { Text(label, color = fg, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 1) }
@@ -376,13 +375,12 @@ private fun RemarksEditDialog(item: CriteriaItem, editor: ReportEditor, onDismis
             }
         },
         confirmButton = {
-            Button(
+            TextButton(
                 onClick = {
                     val source = buildRemarks(item, editor.data).joinToString("\n")
                     editor.editNow(editor.data.withCriteriaAi(item.id, source, text.trim()))
                     onDismiss()
                 },
-                colors = actionButtonColors(),
             ) { Text("Save") }
         },
         dismissButton = {
@@ -428,7 +426,7 @@ fun SectionRemarksDialog(sectionTitle: String, section: ReportSection, editor: R
             ) {
                 items(items, key = { it.id }) { item ->
                     Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${item.no.orEmpty()} ${item.text}".trim(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                                 if (!editor.readOnly && printedRemarks(item, editor.data).isNotEmpty()) {

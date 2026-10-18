@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
-const val DRAFT_FALLBACK_NOTICE = "AI unavailable — drafted from your marks"
+const val DRAFT_FALLBACK_NOTICE = "AI unavailable: drafted from your marks"
 
 // value + whether it came from the fallback (officer sees DRAFT_FALLBACK_NOTICE then)
 data class Drafted<T>(val value: T, val fromMarks: Boolean)

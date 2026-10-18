@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import bd.sicip.qavisit.ui.common.SectionLabel
 import bd.sicip.qavisit.data.auth.SessionStore
 import bd.sicip.qavisit.data.remote.RewriteClient
 import bd.sicip.qavisit.data.remote.RewriteResult
@@ -96,7 +98,7 @@ fun ImproveWordingButton(
                     scope.launch {
                         val session = sessionStore.ensureFresh(supabaseClient)
                         val result = if (session == null) {
-                            RewriteResult.Err("Session expired — sign in again")
+                            RewriteResult.Err("Session expired. Sign in again.")
                         } else {
                             rewriteClient.rewrite(text, label, session.accessToken, modelKey)
                         }
@@ -153,15 +155,15 @@ private fun ImproveWordingSheet(
         ) {
             Text("Improve wording", style = MaterialTheme.typography.titleLarge)
 
-            Text("YOURS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel("Yours")
             Text(original, style = MaterialTheme.typography.bodyMedium)
 
-            Text("SUGGESTED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel("Suggested")
             Text(suggested, style = MaterialTheme.typography.bodyMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onKeepMine, modifier = Modifier.weight(1f).height(48.dp)) { Text("Keep mine") }
-                Button(onClick = onUseThis, colors = actionButtonColors(), modifier = Modifier.weight(1f).height(48.dp)) { Text("Use this") }
+                FilledTonalButton(onClick = onUseThis, modifier = Modifier.weight(1f).height(48.dp)) { Text("Use this") }
             }
         }
     }

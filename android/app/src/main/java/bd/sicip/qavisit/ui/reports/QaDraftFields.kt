@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import bd.sicip.qavisit.ui.common.SectionLabel
 import bd.sicip.qavisit.domain.report.Field
 import bd.sicip.qavisit.domain.report.ReportBlock
 import bd.sicip.qavisit.domain.report.ReportData
@@ -44,7 +45,7 @@ fun DraftFallbackNotice() {
 
 @Composable
 fun DraftList(heading: String, lines: List<String>) {
-    Text(heading, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SectionLabel(heading)
     Text(
         if (lines.isEmpty()) "—" else lines.joinToString("\n") { "• $it" },
         style = MaterialTheme.typography.bodyMedium,

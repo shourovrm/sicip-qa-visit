@@ -84,7 +84,7 @@ fun EvidencePicker(
             val suggestions = evidenceSuggestions(template, data, itemId, typed).take(MAX_SUGGESTIONS)
             suggestions.forEach { name ->
                 Text(
-                    "+ $name",
+                    "Add $name",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth().clickable { add(name) }.padding(vertical = 6.dp),

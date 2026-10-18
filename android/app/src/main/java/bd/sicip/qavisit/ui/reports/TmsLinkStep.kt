@@ -94,7 +94,7 @@ fun SurpriseTmsLinkStep(editor: ReportEditor, template: ReportTemplate) {
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                    Text("Adding the batches running on the visit date...")
+                    Text("Adding the batches running on the visit date…")
                 }
             },
             confirmButton = {},

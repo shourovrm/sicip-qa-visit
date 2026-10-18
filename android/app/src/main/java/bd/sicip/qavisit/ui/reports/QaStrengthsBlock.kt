@@ -109,7 +109,7 @@ private fun PairCard(
     val sourceBadge = template.sections.firstOrNull { it.key == pair.source }?.badge ?: pair.source
 
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(pair.component, style = MaterialTheme.typography.titleSmall)
             if (!readOnly && !hasNotes(notes)) {
                 Text("Nothing marked in section $sourceBadge yet", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -175,7 +175,7 @@ private fun DraftableBox(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (drafted.fromMarks) DraftFallbackNotice()
-                    DraftList(label.uppercase(), drafted.value)
+                    DraftList(label, drafted.value)
                 }
             },
             confirmButton = {

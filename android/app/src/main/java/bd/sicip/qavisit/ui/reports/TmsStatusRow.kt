@@ -82,15 +82,15 @@ fun TmsStatusRow(editor: ReportEditor, template: ReportTemplate) {
     }
 
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 14.dp, top = 10.dp, end = 6.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(start = 16.dp, top = 10.dp, end = 6.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 if (link != null) "Linked to ${link.name.ifBlank { "TMS institute" }}" else "Not linked to TMS",
                 style = MaterialTheme.typography.titleSmall,
             )
             val failure = fill.failure?.takeIf { fill.origin == "hub" }
             val detail = when {
-                suggestions.loading -> "Loading TMS courses and batches..."
-                fill.busy -> "Loading TMS enrolment and attendance..."
+                suggestions.loading -> "Loading TMS courses and batches…"
+                fill.busy -> "Loading TMS enrolment and attendance…"
                 link != null && signedIn && (suggestions.loadFailed || failure != null) -> "Could not load TMS data. Tap Refresh to try again."
                 link != null && signedIn && isQa -> "Course tables 1.40 to 1.60 fill from TMS. Refresh to update them."
                 link != null && signedIn -> "Course, batch, trainee and attendance data come from TMS."

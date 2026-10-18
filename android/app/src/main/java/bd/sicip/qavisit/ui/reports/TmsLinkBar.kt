@@ -40,7 +40,7 @@ fun TmsReportBar(editor: ReportEditor, template: ReportTemplate) {
     val link = data.tmsLink()
     val fetchedAt = data.tmsFetchedAt()
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "TMS: ${link?.name?.ifBlank { null } ?: "not linked"}",
@@ -88,8 +88,8 @@ private fun TmsPickerGate(editor: ReportEditor, template: ReportTemplate) {
     } else {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = close,
-            title = { Text("Log in to TMS") },
-            text = { Text("Log in to TMS in Settings to pick an institute.") },
+            title = { Text("Sign in to TMS") },
+            text = { Text("Sign in to TMS in Settings to pick an institute.") },
             confirmButton = { TextButton(onClick = { close(); openSettings() }) { Text("Open settings") } },
             dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
         )
@@ -113,7 +113,7 @@ fun TmsFillControl(editor: ReportEditor, template: ReportTemplate, origin: Strin
             OutlinedButton(
                 onClick = { scope.launch { fillFromTms(editor, template, services, origin) } },
                 enabled = linked && loggedIn && !state.busy,
-                modifier = Modifier.height(44.dp),
+                modifier = Modifier.height(48.dp),
             ) { Text("Fill from TMS") }
             if (state.busy && state.origin == origin) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
@@ -123,7 +123,7 @@ fun TmsFillControl(editor: ReportEditor, template: ReportTemplate, origin: Strin
                 TextButton(onClick = { state.showPicker = true }) { Text("Link") }
             }
             !loggedIn -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Log in to TMS first.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false))
+                Text("Sign in to TMS first.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false))
                 TextButton(onClick = openSettings) { Text("Open settings") }
             }
         }
