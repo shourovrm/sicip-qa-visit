@@ -1,5 +1,6 @@
 <!-- my stats, theme toggle, writing helper model, TMS account, change password, logout, view-only sheet link -->
 <script>
+  /* global __APP_VERSION__ */
   import { onMount } from 'svelte'
   import { officer, signOut, updatePassword } from '../lib/auth.js'
   import { theme, toggleTheme } from '../lib/theme.js'
@@ -11,7 +12,8 @@
   const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1MIZ7tMjWHKnM-NuLcfimH__N9YNac-MIQKXe_oUTBuM'
   const REPO_URL = 'https://github.com/shourovrm/sicip-qa-visit'
   const APK_URL = 'https://github.com/shourovrm/sicip-qa-visit/releases/latest'
-  const VERSION = '1.7.2' // bump on every release
+  // android versionName, injected by vite define; 'dev' when run outside the build
+  const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'
 
   let myPoints = 0
   let myRankPos = 0
@@ -93,7 +95,7 @@
   {#if modelsLoading}
     <p class="muted">Loading models…</p>
   {:else if !modelInfo}
-    <p class="muted">Model list unavailable offline</p>
+    <p class="muted">Model list needs a connection.</p>
   {:else}
     <div class="model-list" role="radiogroup" aria-label="Writing helper model">
       {#each modelInfo.models as m (m.key)}
@@ -107,14 +109,14 @@
         >
           <span class="model-radio" aria-hidden="true"></span>
           <span class="model-text">
-            <span class="model-label">{m.label}</span>
-            {#if m.note}<span class="model-note">{m.note}</span>{/if}
+            <span class="model-label text-sm">{m.label}</span>
+            {#if m.note}<span class="model-note text-xs">{m.note}</span>{/if}
           </span>
         </button>
       {/each}
     </div>
   {/if}
-  <p class="muted model-help">Used by Improve wording in reports. All options are free; they share one daily limit.</p>
+  <p class="muted text-xs model-help">Used by Improve wording in reports. All models share one daily limit.</p>
 </div>
 
 <TmsAccountCard />
@@ -129,13 +131,13 @@
 </div>
 
 <div class="card">
-  <h2>Visit Scores sheet (view-only)</h2>
-  <a href={SHEET_URL} target="_blank" rel="noopener">Open Google Sheet</a>
+  <h2>Visit scores sheet</h2>
+  <a href={SHEET_URL} target="_blank" rel="noopener">Open sheet</a>
 </div>
 
 <div class="card">
   <h2>About</h2>
-  <p><b>SICIP QA Visit</b> — v{VERSION}</p>
+  <p><b>SICIP QA Visit</b> · v{VERSION}</p>
   <p class="muted">
     Visit management for SICIP QA field officers: schedule visits and tours, log travel,
     auto-score visits, and manage TA/DA bills.
@@ -158,25 +160,23 @@
   </p>
 </div>
 
-<button class="btn btn-danger" on:click={signOut}>Log out</button>
+<button class="btn btn-danger" on:click={signOut}>Sign out</button>
 
 <style>
-  h1 { color: var(--primary); }
-  h2 { font-size: 15px; margin: 0 0 8px; }
   .card { margin-bottom: 16px; }
-  .links { display: flex; align-items: center; gap: 6px; }
-  .gh-link { display: inline-flex; align-items: center; gap: 5px; }
+  .links { display: flex; align-items: center; gap: 8px; }
+  .gh-link { display: inline-flex; align-items: center; gap: 4px; }
 
-  .model-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .model-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
   .model-opt {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     text-align: left;
-    padding: 8px 10px;
+    padding: 8px 12px;
     border: 1px solid var(--outline);
-    border-radius: 10px;
+    border-radius: var(--radius-input);
     background: var(--surface);
     cursor: pointer;
   }
@@ -186,13 +186,13 @@
     flex: none;
     width: 16px;
     height: 16px;
-    margin-top: 2px;
+    margin-top: 4px;
     border-radius: 50%;
     border: 2px solid var(--outline);
   }
   .model-opt.chosen .model-radio { border-color: var(--on-primary-container); background: var(--on-primary-container); }
-  .model-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .model-label { font-weight: 600; font-size: 14px; }
-  .model-note { font-size: 12px; color: var(--muted); }
-  .model-help { margin-top: 4px; font-size: 12px; }
+  .model-text { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+  .model-label { font-weight: 600; }
+  .model-note { color: var(--muted); }
+  .model-help { margin-top: 4px; }
 </style>
