@@ -229,7 +229,7 @@
             <td>{formatDate(visitDateFor(r))}</td>
             <td>{officerNameFor(r) || '—'}</td>
             <td><span class="bar"><span style="width:{percent}%"></span></span> {percent}%</td>
-            <td>{#if isLinked(r.data?.tms)}<Pill tone="visit">Linked</Pill>{:else if r.status === 'draft'}<button type="button" class="btn-link" on:click|stopPropagation={() => open(r)}>Link</button>{:else}—{/if}</td>
+            <td>{#if isLinked(r.data?.tms)}<Pill tone="visit">Linked</Pill>{:else if r.status === 'draft'}<button type="button" class="btn-link" on:click|stopPropagation={() => open(r)}>Link</button>{:else}<span class="muted">Not linked</span>{/if}</td>
             <td>{formatSaved(r.updated_at)}</td>
             <td><button class="btn" on:click|stopPropagation={() => open(r)}>Open</button></td>
           </tr>
