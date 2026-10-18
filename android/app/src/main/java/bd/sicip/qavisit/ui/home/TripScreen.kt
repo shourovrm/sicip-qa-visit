@@ -20,12 +20,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import bd.sicip.qavisit.ui.common.SectionLabel
 import bd.sicip.qavisit.data.db.Activity
 import bd.sicip.qavisit.data.db.AppDb
 import bd.sicip.qavisit.data.db.TravelLeg
@@ -84,9 +85,9 @@ fun TripScreen(
     ) {
         item { Text("Tour · Day ${dayNumber(currentTrip.startedAt)}", style = MaterialTheme.typography.titleLarge) }
 
-        item { Text("VISITS", style = MaterialTheme.typography.labelSmall) }
+        item { SectionLabel("Visits") }
         items(visits) { visit ->
-            Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(), onClick = { onEditVisit(visit.id) }) {
+            Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth(), onClick = { onEditVisit(visit.id) }) {
                 Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     // weighted + ellipsized so a long institute name can never squeeze the pill offscreen.
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
@@ -103,13 +104,13 @@ fun TripScreen(
             }
         }
 
-        item { Text("TRAVELS", style = MaterialTheme.typography.labelSmall) }
+        item { SectionLabel("Travels") }
         items(legs) { leg -> TravelLegRow(leg, onClick = { showTravels = true }, onDelete = { showTravels = true }) }
         item {
             OutlinedButton(onClick = { showTravels = true }, modifier = Modifier.fillMaxWidth()) { Text("Add travel") }
         }
 
-        item { Text("ACTIVITIES", style = MaterialTheme.typography.labelSmall) }
+        item { SectionLabel("Activities") }
         items(activities) { activity ->
             Text("${activity.at.take(16).replace("T", " ")} — ${activity.note}", style = MaterialTheme.typography.bodySmall)
         }
@@ -136,7 +137,7 @@ fun TripScreen(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
+                FilledTonalButton(
                     onClick = { onScheduleAdhocVisit(tripId, visits.any { !it.isAdditional }) },
                     modifier = Modifier.weight(1f).height(48.dp),
                 ) { Text("Add visit") }

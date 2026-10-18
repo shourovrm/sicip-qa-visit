@@ -10,10 +10,10 @@ class TmsInstituteChoicesTest {
     @Test
     fun `visit form list problems are worded per cause`() {
         assertEquals(
-            "TMS list unavailable (TMS has changed; the admin is informed) — type the institute name",
+            "TMS list unavailable (TMS has changed; the admin is informed). Type the institute name.",
             tmsListUnavailableText(TmsApiChangeException("http_404", "HTTP 404")),
         )
-        assertEquals("No connection to TMS — type the institute name", tmsListUnavailableText(TmsTransientException("x", true)))
-        assertEquals("TMS list unavailable — type the institute name", tmsListUnavailableText(TmsMessageException("nope")))
+        assertEquals("No connection to TMS. Type the institute name.", tmsListUnavailableText(TmsTransientException("x", true)))
+        assertEquals("TMS list unavailable. Type the institute name.", tmsListUnavailableText(TmsMessageException("nope")))
     }
 }

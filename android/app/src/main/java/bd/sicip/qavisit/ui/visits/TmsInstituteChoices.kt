@@ -25,9 +25,9 @@ const val MONITORING_PURPOSE = "Monitoring Visit"
 class TmsInstituteChoices(val tmsNames: List<String>? = null, val note: String? = null, val noteIsError: Boolean = false)
 
 fun tmsListUnavailableText(error: Throwable): String = when (error) {
-    is TmsApiChangeException -> "TMS list unavailable (TMS has changed; the admin is informed) — type the institute name"
-    is TmsTransientException -> "No connection to TMS — type the institute name"
-    else -> "TMS list unavailable — type the institute name"
+    is TmsApiChangeException -> "TMS list unavailable (TMS has changed; the admin is informed). Type the institute name."
+    is TmsTransientException -> "No connection to TMS. Type the institute name."
+    else -> "TMS list unavailable. Type the institute name."
 }
 
 @Composable

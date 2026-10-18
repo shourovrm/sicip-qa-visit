@@ -42,7 +42,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledTonalButton
+import bd.sicip.qavisit.ui.common.SectionLabel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -141,11 +143,14 @@ fun HomeScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onScheduleVisit,
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-            ) { Icon(Icons.Filled.Add, contentDescription = "Schedule visit") }
+            // active tour: hero's End tour is the primary
+            if (state.activeTrip == null) {
+                FloatingActionButton(
+                    onClick = onScheduleVisit,
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                ) { Icon(Icons.Filled.Add, contentDescription = "Schedule visit") }
+            }
         },
     ) { innerPadding ->
         if (state.loading) return@Scaffold
@@ -210,11 +215,7 @@ fun HomeScreen(
 
             if (trip != null && state.activeTripVisits.isNotEmpty()) {
                 item {
-                    Text(
-                        "ONGOING",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    SectionLabel("Ongoing")
                 }
                 items(state.activeTripVisits) { visit ->
                     OngoingVisitCard(
@@ -241,11 +242,7 @@ fun HomeScreen(
 
             if (state.upcoming.isNotEmpty()) {
                 item {
-                    Text(
-                        "UPCOMING",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    SectionLabel("Upcoming")
                 }
                 items(state.upcoming) { visit ->
                     UpcomingVisitCard(
@@ -271,7 +268,7 @@ fun HomeScreen(
                 onDismissRequest = { showAddTravel = false },
                 title = { Text("Add travel") },
                 text = {
-                    Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.heightIn(max = 416.dp).verticalScroll(rememberScrollState())) {
                         LegFormFields(draft, travelPlaces)
                     }
                 },
@@ -341,7 +338,7 @@ private fun Dashboard(
 @Composable
 private fun UpdateBanner(version: String, onGet: () -> Unit, onDismiss: () -> Unit) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -351,7 +348,7 @@ private fun UpdateBanner(version: String, onGet: () -> Unit, onDismiss: () -> Un
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Update available — v$version",
+                "Update available: v$version",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
                 maxLines = 1,
@@ -371,7 +368,7 @@ private fun UpdateBanner(version: String, onGet: () -> Unit, onDismiss: () -> Un
 
 @Composable
 private fun TeachingCard() {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Schedule a visit to begin", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -398,19 +395,15 @@ private fun ActiveTripHero(
     onFinishTrip: () -> Unit,
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
         modifier = Modifier.fillMaxWidth(),
         onClick = onOpen,
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel("Active tour · Day $dayNumber", color = MaterialTheme.colorScheme.onPrimary)
             Text(
-                "ACTIVE TOUR · DAY $dayNumber",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-            Text(
-                text = primary?.let { "${it.purpose} · ${it.institute}" } ?: "Ad-hoc tour",
+                text = primary?.let { "${it.purpose} · ${it.institute}" } ?: "Tour without a visit",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
@@ -430,7 +423,7 @@ private fun ActiveTripHero(
                     containerColor = MaterialTheme.colorScheme.tertiary,
                     contentColor = MaterialTheme.colorScheme.onTertiary,
                 ),
-                shape = RoundedCornerShape(99),
+                shape = CircleShape,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text("End tour") }
         }
@@ -447,9 +440,9 @@ private fun TravelsSummaryButton(count: Int, fareTotal: Double, onClick: () -> U
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        shape = RoundedCornerShape(99),
+        shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Travels")
@@ -458,7 +451,7 @@ private fun TravelsSummaryButton(count: Int, fareTotal: Double, onClick: () -> U
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onTertiary,
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.tertiary, RoundedCornerShape(99))
+                    .background(MaterialTheme.colorScheme.tertiary, CircleShape)
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             )
             Text(
@@ -478,7 +471,7 @@ private fun OutlinedHeroButton(text: String, onClick: () -> Unit, modifier: Modi
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        shape = RoundedCornerShape(99),
+        shape = CircleShape,
         modifier = modifier.height(48.dp),
     ) { Text(text) }
 }
@@ -494,7 +487,7 @@ private fun PointsRow(myPoints: Int, myRank: Int, officerCount: Int, visitCount:
 
 @Composable
 private fun SnippetCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = modifier) {
+    Card(shape = MaterialTheme.shapes.large, modifier = modifier) {
         Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.titleLarge)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -515,7 +508,7 @@ private fun OngoingVisitCard(
     onOpenReport: (String) -> Unit,
     onStartReport: () -> Unit,
 ) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -532,7 +525,7 @@ private fun OngoingVisitCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                StatusPill("ONGOING", StatusPair(bg = MaterialTheme.colorScheme.primaryContainer, ink = MaterialTheme.colorScheme.onPrimaryContainer))
+                StatusPill("Ongoing", StatusPair(bg = MaterialTheme.colorScheme.primaryContainer, ink = MaterialTheme.colorScheme.onPrimaryContainer))
             }
             // capacity assessment etc. get no report line: reports are for monitoring visits
             if (reportInfo != null || reportable) ReportLine(reportInfo, onOpenReport, onStartReport)
@@ -573,7 +566,7 @@ private fun ReportLine(reportInfo: VisitReportInfo?, onOpenReport: (String) -> U
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onError,
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.error, RoundedCornerShape(99))
+                    .background(MaterialTheme.colorScheme.error, CircleShape)
                     .padding(horizontal = 6.dp, vertical = 1.dp),
             )
         }
@@ -582,7 +575,7 @@ private fun ReportLine(reportInfo: VisitReportInfo?, onOpenReport: (String) -> U
 
 @Composable
 private fun UpcomingVisitCard(visit: Visit, onClick: () -> Unit, onAddAnother: () -> Unit, onStart: () -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(Modifier.padding(16.dp).fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -600,29 +593,15 @@ private fun UpcomingVisitCard(visit: Visit, onClick: () -> Unit, onAddAnother: (
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        StatusPill("SCHEDULED", LocalStatusColors.current.onVisit)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(
-                            onClick = onAddAnother,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            shape = RoundedCornerShape(99),
-                            modifier = Modifier.height(32.dp),
-                        ) { Text("+ Visit", style = MaterialTheme.typography.labelMedium) }
-                        Button(
-                            onClick = onStart,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.tertiary,
-                                contentColor = MaterialTheme.colorScheme.onTertiary,
-                            ),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                            shape = RoundedCornerShape(99),
-                            modifier = Modifier.height(32.dp),
-                        ) { Text("Start", style = MaterialTheme.typography.labelMedium) }
-                    }
-                }
+                StatusPill("Scheduled", LocalStatusColors.current.onVisit)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                TextButton(onClick = onAddAnother) { Text("Schedule another") }
+                FilledTonalButton(onClick = onStart) { Text("Start tour") }
             }
             if (visit.visitType == "qa") VisitKitLine()
         }

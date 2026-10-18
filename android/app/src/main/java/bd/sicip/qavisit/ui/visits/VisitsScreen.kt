@@ -1,4 +1,4 @@
-// visits list: top level Scheduled|Completed, each with the Personal (own) / Team (everyone +
+// visits list: top level Scheduled|Completed, each with the Mine (own) / Team (everyone +
 // officer filter) subtabs. Every row is tappable -- own visits open the editable form, other
 // officers' visits open the same page read-only (VisitForm derives that from officerId).
 // Completed is grouped by month header, newest first, with a category pill (colored by whether
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
@@ -119,7 +118,7 @@ fun VisitsScreen(officerId: String, db: AppDb, onEditVisit: (String) -> Unit, on
 
     Column(modifier = Modifier.fillMaxSize()) {
         TwoTabRow("Scheduled", "Completed", scheduledTab, { scheduledTab = it })
-        TwoTabRow("Personal", "Team", personal, { personal = it })
+        TwoTabRow("Mine", "Team", personal, { personal = it })
 
         // free-text search -- shared VisitFilter.query, so it applies on both scopes/tabs for free.
         OutlinedTextField(
@@ -215,7 +214,7 @@ fun VisitsScreen(officerId: String, db: AppDb, onEditVisit: (String) -> Unit, on
                         visit = visit,
                         officerName = if (personal) null else nameById[visit.officerId],
                         onClick = { onEditVisit(visit.id) },
-                        pillLabel = if (onTour) "ON TOUR" else "SCHEDULED",
+                        pillLabel = if (onTour) "On tour" else "Scheduled",
                         pillColors = LocalStatusColors.current.onVisit,
                     )
                 }
@@ -298,7 +297,7 @@ private fun PeriodFilterChip(period: Period, onChange: (Period) -> Unit) {
 
 @Composable
 private fun VisitRow(visit: Visit, officerName: String?, onClick: () -> Unit, pillLabel: String, pillColors: StatusPair) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MaterialTheme.shapes.large
     val body: @Composable () -> Unit = {
         Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             // weighted + ellipsized so a long institute name can never squeeze the pill offscreen.

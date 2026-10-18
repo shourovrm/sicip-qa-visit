@@ -7,6 +7,7 @@
 // only the PDF itself is styled to look like the government form.
 package bd.sicip.qavisit.ui.bill
 
+import androidx.compose.foundation.shape.CircleShape
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -36,6 +36,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
+import bd.sicip.qavisit.ui.common.SectionLabel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -231,7 +233,7 @@ private fun NewBillPicker(
         )
         if (candidates.isNotEmpty()) {
             val allSelected = candidates.all { it.trip.id in selected }
-            Row(modifier = Modifier.padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = allSelected, onCheckedChange = onToggleAll)
                 Text("Select all", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
             }
@@ -244,7 +246,7 @@ private fun NewBillPicker(
             items(candidates, key = { it.trip.id }) { c ->
                 val fareSum = c.legs.sumOf { it.fare }
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onToggle(c.trip.id, c.trip.id !in selected) },
                 ) {
@@ -315,7 +317,7 @@ private fun NewBillPicker(
 // onDelete != null only when the tour has no visit at all -- nothing to restore.
 @Composable
 private fun OrphanTripCard(trip: Trip, onDelete: (() -> Unit)?) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "Tour started ${trip.startedAt.take(10).format()}",
@@ -353,14 +355,14 @@ private fun PreviousBillsList(bills: List<Bill>, onOpen: (Bill) -> Unit) {
         items(bills, key = { it.id }) { bill ->
             val tourCount = remember(bill.id) { bill.parseSnapshot().trips.size }
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onOpen(bill) },
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(bill.billDate.format(), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${formatFare(bill.net)} · $tourCount tour(s)",
+                        "${formatFare(bill.net)} · $tourCount ${if (tourCount == 1) "tour" else "tours"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -386,7 +388,7 @@ private fun PreviousBillDetail(bill: Bill, onBack: () -> Unit) {
         ) {
             item { Text("Bill date: ${snapshot.billDate.format()}", style = MaterialTheme.typography.titleMedium) }
             items(snapshot.trips, key = { it.tripId }) { t ->
-                Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(t.purposeLine, style = MaterialTheme.typography.bodyMedium)
                         Text(
@@ -404,7 +406,7 @@ private fun PreviousBillDetail(bill: Bill, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            FilledTonalButton(
                 onClick = {
                     scope.launch {
                         val html = buildBillHtml(
@@ -418,8 +420,8 @@ private fun PreviousBillDetail(bill: Bill, onBack: () -> Unit) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("View TADA Bill PDF") }
-            Button(
+            ) { Text("TA/DA bill (PDF)") }
+            FilledTonalButton(
                 onClick = {
                     scope.launch {
                         val html = buildLocalBillHtml(
@@ -432,7 +434,7 @@ private fun PreviousBillDetail(bill: Bill, onBack: () -> Unit) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("View Local Bill PDF") }
+            ) { Text("Local bill (PDF)") }
             OutlinedButton(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth(),
@@ -527,7 +529,7 @@ private fun BillPreviewStep(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            FilledTonalButton(
                 onClick = {
                     scope.launch {
                         val html = buildBillHtml(
@@ -548,8 +550,8 @@ private fun BillPreviewStep(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("Generate TADA Bill PDF") }
-            Button(
+            ) { Text("TA/DA bill (PDF)") }
+            FilledTonalButton(
                 onClick = {
                     scope.launch {
                         val html = buildLocalBillHtml(
@@ -569,9 +571,14 @@ private fun BillPreviewStep(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("Generate Local Bill PDF") }
+            ) { Text("Local bill (PDF)") }
             Button(
                 onClick = { showSubmitConfirm = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                ),
+                shape = CircleShape,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text("Submit bill") }
             OutlinedButton(
@@ -588,7 +595,7 @@ private fun BillPreviewStep(
         AlertDialog(
             onDismissRequest = { showSubmitConfirm = false },
             title = { Text("Submit bill?") },
-            text = { Text("Submit this bill? Values freeze and the tours move to Previous bills. This cannot be edited later.") },
+            text = { Text("Submit this bill? The amounts are frozen and the tours move to Previous bills.") },
             confirmButton = {
                 Button(onClick = {
                     scope.launch {
@@ -646,7 +653,7 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
     // travel reassigns edit.legs via reloadLegs() below -- covers both "builds" and "rebuilds".
     LaunchedEffect(edit.legs) { imposeTripTimes(context, db, edit) }
 
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(instituteTitle(edit.candidate.visits, { it.isAdditional }, { it.institute }), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -683,7 +690,7 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Text("TRAVEL DETAILS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel("Travel details")
             edit.legs.forEach { leg ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -724,7 +731,7 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
             onDismissRequest = { showTravelForm = false },
             title = { Text(if (editing != null) "Edit travel" else "Add travel") },
             text = {
-                Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.heightIn(max = 416.dp).verticalScroll(rememberScrollState())) {
                     LegFormFields(draft, places)
                 }
             },
@@ -748,10 +755,10 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
 
 @Composable
 private fun TotalsCard(totals: BillTotals) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Totals", style = MaterialTheme.typography.titleMedium)
-            Text("Travel Allowance: ${formatFare(totals.ta)}")
+            Text("TA: ${formatFare(totals.ta)}")
             Text("Accommodation: ${formatFare(totals.accommodation)}")
             Text("Food: ${formatFare(totals.food)}")
             Text("Net claim: ${formatFare(totals.net)}", style = MaterialTheme.typography.titleMedium)

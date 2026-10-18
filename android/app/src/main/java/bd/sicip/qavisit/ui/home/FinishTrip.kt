@@ -62,13 +62,13 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
                     OutlinedButton(onClick = { showDatePicker(context, endDate) { endDate = it } }, modifier = Modifier.weight(1f)) {
                         Text(endDate, maxLines = 1)
                     }
-                    TimeField(value = endTime, onChange = { endTime = it }, modifier = Modifier.widthIn(min = 134.dp))
+                    TimeField(value = endTime, onChange = { endTime = it }, modifier = Modifier.widthIn(min = 136.dp))
                 }
                 if (!datesOk) {
-                    Text("End must be after tour start", color = MaterialTheme.colorScheme.error)
+                    Text("End must be after the tour start.", color = MaterialTheme.colorScheme.error)
                 }
                 if (primary == null) {
-                    Text("No visits attached -- this tour will end with none.")
+                    Text("No visit attached. The tour ends without one.")
                 } else {
                     Text("Primary visit: ${primary.institute}")
                     PickerDropdown(

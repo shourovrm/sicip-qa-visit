@@ -4,6 +4,7 @@
 // Creates Trip(active).
 package bd.sicip.qavisit.ui.home
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,7 +66,7 @@ fun StartTrip(officerId: String, db: AppDb, preselectedVisitId: String? = null, 
         if (preselectedVisitId != null) selected.value = selected.value + preselectedVisitId
     }
 
-    // "+ New visit" opens the existing VisitForm inline (same composition, so `selected`
+    // "New visit" opens the existing VisitForm inline (same composition, so `selected`
     // survives) -- on save, reload candidates and auto-check whatever is new.
     if (showNewVisit) {
         VisitForm(
@@ -120,7 +120,7 @@ fun StartTrip(officerId: String, db: AppDb, preselectedVisitId: String? = null, 
             }
         }
         OutlinedButton(onClick = { showNewVisit = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("+ New visit")
+            Text("New visit")
         }
 
         Text("Inform a colleague (optional)", style = MaterialTheme.typography.labelSmall)
@@ -160,7 +160,7 @@ fun StartTrip(officerId: String, db: AppDb, preselectedVisitId: String? = null, 
                 containerColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = MaterialTheme.colorScheme.onTertiary,
             ),
-            shape = RoundedCornerShape(99),
+            shape = CircleShape,
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) { Text("Start tour") }
     }

@@ -137,7 +137,7 @@ fun TravelsSheet(tripId: String, legs: List<TravelLeg>, db: AppDb, onDismiss: ()
                     }
                 }
                 OutlinedButton(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Text("+ Add travel")
+                    Text("Add travel")
                 }
             }
         }
@@ -181,7 +181,7 @@ fun TravelLegRow(leg: TravelLeg, onClick: () -> Unit, onDelete: () -> Unit) {
                 }
             }
         }
-        IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+        IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = "Delete travel")
         }
     }

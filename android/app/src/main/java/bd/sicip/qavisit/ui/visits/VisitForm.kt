@@ -4,6 +4,7 @@
 // category can be corrected after the fact; scheduled/new visits just stay "N/A".
 package bd.sicip.qavisit.ui.visits
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -230,7 +230,7 @@ fun VisitForm(
         // ref no: type-to-filter over every ref_no ever used (distinctRefs), free typing still
         // commits (onTextChange), tapping a suggestion also pulls in its last ref_date.
         PickerDropdown(
-            label = "Ref no (optional)",
+            label = "Reference no (optional)",
             options = refOptions,
             selected = refNo,
             onSelect = { picked ->
@@ -245,7 +245,7 @@ fun VisitForm(
             OutlinedButton(
                 onClick = { showDatePicker(context, refDate ?: startDate) { refDate = it } },
                 modifier = Modifier.height(48.dp),
-            ) { Text(if (refDate != null) "Ref date: $refDate" else "Ref date (optional)") }
+            ) { Text(if (refDate != null) "Reference date: $refDate" else "Reference date (optional)") }
             if (refDate != null) {
                 TextButton(onClick = { refDate = null }) { Text("Clear") }
             }
@@ -320,7 +320,7 @@ fun VisitForm(
                 containerColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = MaterialTheme.colorScheme.onTertiary,
             ),
-            shape = RoundedCornerShape(99),
+            shape = CircleShape,
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) { Text("Save") }
 
