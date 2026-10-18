@@ -62,27 +62,27 @@
 </script>
 
 <div class="findings">
-  <h4>{block.heading ?? 'Major findings'}</h4>
-  {#if block.note}<p class="note">{block.note}</p>{/if}
+  <h3>{block.heading ?? 'Major findings'}</h3>
+  {#if block.note}<p class="note text-sm">{block.note}</p>{/if}
 
   {#if lines.length === 0}
-    <p class="muted">No written points in this report yet.</p>
+    <p class="muted text-sm">No written points in this report yet.</p>
   {:else}
     {#if !disabled}
       <div class="row">
         <button type="button" class="btn-link" on:click={() => tick(lines.map((l) => l.text))}>Select all</button>
         <button type="button" class="btn-link" on:click={() => tick([])}>Deselect all</button>
         <button type="button" class="btn-link" on:click={suggest} disabled={busy}>{busy ? 'Choosing…' : 'Suggest with AI'}</button>
-        <span class="count">{ticked.size} of {lines.length} selected</span>
+        <span class="count text-sm">{ticked.size} of {lines.length} selected</span>
       </div>
     {/if}
-    {#if aiNote}<p class="muted">{aiNote}</p>{/if}
+    {#if aiNote}<p class="muted text-sm">{aiNote}</p>{/if}
     <ul class="lines">
       {#each lines as line (line.text)}
         <li>
-          <label>
+          <label class="text-sm">
             <input type="checkbox" checked={ticked.has(line.text)} {disabled} on:change={() => toggle(line.text)} />
-            <span>{#if line.neg}<b class="issue">Issue</b> {/if}{line.text}</span>
+            <span>{#if line.neg}<b class="issue text-xs">Issue</b> {/if}{line.text}</span>
           </label>
         </li>
       {/each}
@@ -92,22 +92,22 @@
     {/if}
   {/if}
 
-  <label class="box-label" for="findings-box">Major findings <span class="muted">(one finding per line)</span></label>
+  <label class="box-label text-sm" for="findings-box">Major findings <span class="muted">(one finding per line)</span></label>
   <textarea id="findings-box" rows="6" value={boxText} {disabled} on:input={(e) => setBox(e.target.value)}></textarea>
   <ImproveWording text={boxText} label="Major findings" {disabled} on:change={(e) => setBox(e.detail)} />
 </div>
 
 <style>
-  h4 { margin: 0 0 4px; font-size: 13px; }
-  .note, .muted { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
-  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 4px 0 8px; }
-  .count { font-size: 12px; color: var(--muted); }
-  .lines { list-style: none; margin: 0 0 10px; padding: 0; max-height: 420px; overflow-y: auto; border: 1px solid var(--outline); border-radius: 8px; }
+  h3 { margin: 0 0 4px; }
+  .note, .muted { color: var(--muted); margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 4px 0 8px; }
+  .count { color: var(--muted); }
+  .lines { list-style: none; margin: 0 0 8px; padding: 0; max-height: 420px; overflow-y: auto; border: 1px solid var(--outline); border-radius: var(--radius-input); }
   .lines li { border-top: 1px solid var(--outline); }
   .lines li:first-child { border-top: 0; }
-  .lines label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 6px 10px; cursor: pointer; }
-  .lines input { margin-top: 3px; }
-  .issue { color: var(--danger); font-size: 11px; text-transform: uppercase; }
-  .box-label { display: block; font-weight: 700; font-size: 13px; margin: 14px 0 4px; }
-  textarea { width: 100%; font-size: 13px; }
+  .lines label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 8px; cursor: pointer; }
+  .lines input { margin-top: 4px; }
+  .issue { padding: 0 8px; border-radius: var(--radius-pill); background: var(--tone-no-bg); color: var(--tone-no-fg); text-transform: uppercase; }
+  .box-label { display: block; font-weight: 600; margin: 16px 0 4px; }
+  textarea { width: 100%; }
 </style>

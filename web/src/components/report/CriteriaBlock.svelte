@@ -28,11 +28,11 @@
 </script>
 
 <div class="crit-block" class:with-heading={Boolean(block.heading)}>
-  {#if block.heading}<h4 class="block-heading">{block.heading}</h4>{/if}
-  {#if block.intro}<p class="block-intro">({block.intro})</p>{/if}
+  {#if block.heading}<h3 class="block-heading">{block.heading}</h3>{/if}
+  {#if block.intro}<p class="block-intro text-sm">({block.intro})</p>{/if}
   {#each block.items as item (item.id)}
     {#if item.heading}
-      <div class="parent-heading"><span class="no">{item.no}</span>{item.text}</div>
+      <div class="parent-heading text-sm"><span class="no">{item.no}</span>{item.text}</div>
     {:else}
       <CriteriaItem {item} entry={criteriaData[item.id]} {disabled} {courses}
         evidenceEntries={register ? itemEvidence(data, item.id) : null}
@@ -47,10 +47,10 @@
 <style>
   /* a section with a second criteria block (v1 section 8: main table + its 8.1 sub-table)
      gets a visual break before that block's own heading */
-  .crit-block.with-heading { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--outline); }
-  .block-heading { margin: 0 0 4px; font-size: 14px; }
-  .block-intro { margin: 0 0 8px; font-size: 13px; font-style: italic; color: var(--muted); }
-  .parent-heading { font-weight: 700; font-size: 13px; margin: 12px 0 2px; padding: 8px 10px; background: var(--canvas); border-radius: var(--radius-card); }
+  .crit-block.with-heading { margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--outline); }
+  .block-heading { margin: 0 0 4px; }
+  .block-intro { margin: 0 0 8px; font-style: italic; color: var(--muted); }
+  .parent-heading { font-weight: 700; margin: 12px 0 4px; padding: 8px; background: var(--canvas); border-radius: var(--radius-input); }
   .parent-heading:first-child { margin-top: 0; }
-  .parent-heading .no { color: var(--muted); margin-right: 6px; }
+  .parent-heading .no { color: var(--muted); margin-right: 8px; }
 </style>

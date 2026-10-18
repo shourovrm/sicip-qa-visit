@@ -76,12 +76,12 @@
 </script>
 
 <div class="field-draft">
-  <button type="button" class="btn-link" on:click={draft} disabled={disabled || busy || !sourceText}>
+  <button type="button" class="btn-link text-xs" on:click={draft} disabled={disabled || busy || !sourceText}>
     {#if busy}Drafting…{:else if fromPlan}Fill from improvement plan{:else if fromFindings}Draft from major findings{:else if perWeakness}Draft one per weakness{:else}Draft from weaknesses{/if}
   </button>
-  {#if canUndo && !disabled}<button type="button" class="btn-link" on:click={useMine}>Use my words</button>{/if}
+  {#if canUndo && !disabled}<button type="button" class="btn-link text-xs" on:click={useMine}>Use my words</button>{/if}
   {#if !sourceText}
-    <span class="hint">{fromPlan ? 'Add improvement actions in section 16 first' : fromFindings ? 'Add lines to Major findings above first' : 'Add weaknesses in section 13 first'}</span>
+    <span class="hint text-xs">{fromPlan ? 'Add improvement actions in section 16 first' : fromFindings ? 'Add lines to Major findings above first' : 'Add weaknesses in section 13 first'}</span>
   {/if}
 </div>
 {#if preview}
@@ -90,7 +90,6 @@
 {/if}
 
 <style>
-  .field-draft { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .btn-link { font-size: 12px; }
-  .hint { font-size: 12px; color: var(--muted); }
+  .field-draft { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hint { color: var(--muted); }
 </style>

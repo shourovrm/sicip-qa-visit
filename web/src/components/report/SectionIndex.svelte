@@ -27,28 +27,28 @@
 
 <nav class="index" aria-label="Sections">
   {#each groups as g (g.key ?? 'ungrouped')}
-    {#if g.label}<div class="group-label">{g.label}</div>{/if}
+    {#if g.label}<div class="group-label eyebrow">{g.label}</div>{/if}
     {#each g.sections as section (section.key)}
       {@const p = progressSections[section.key]}
-      <button type="button" class="row" class:done={p.done} class:flagged={p.flagged} on:click={() => jump(section.key)}>
+      <button type="button" class="row text-sm" class:done={p.done} class:flagged={p.flagged} on:click={() => jump(section.key)}>
         <span class="dot" class:done={p.done} class:flagged={p.flagged}></span>
         <span class="num">{section.number ?? section.letter}</span>
         <span class="short">{section.short}</span>
-        {#if p.total > 0}<span class="count">{p.answered}/{p.total}{#if p.notSeen} &middot; {p.notSeen} not seen{/if}</span>{/if}
+        {#if p.total > 0}<span class="count text-xs">{p.answered}/{p.total}{#if p.notSeen} &middot; {p.notSeen} not seen{/if}</span>{/if}
       </button>
     {/each}
   {/each}
 </nav>
 
 <style>
-  .index { display: flex; flex-direction: column; gap: 1px; padding: 6px 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--outline); border-radius: var(--radius-card); background: var(--surface); }
-  .group-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 8px 12px 2px; }
-  .row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: none; background: none; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--ink); }
+  .index { display: flex; flex-direction: column; gap: 0; padding: 8px 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--outline); border-radius: var(--radius-card); background: var(--surface); }
+  .group-label { padding: 8px 12px 4px; }
+  .row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: none; background: none; padding: 4px 12px; cursor: pointer; color: var(--ink); }
   .row:hover { background: var(--canvas); }
   .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--outline); }
   .dot.done { background: var(--tone-yes-fg); }
   .dot.flagged { background: var(--tone-no-fg); }
   .num { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; min-width: 16px; }
   .short { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .count { flex: none; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>

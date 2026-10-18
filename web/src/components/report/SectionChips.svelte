@@ -15,28 +15,27 @@
 <nav class="chips" aria-label="Sections">
   {#each sections as section (section.key)}
     {@const p = progressSections[section.key]}
-    <button type="button" class="chip" class:done={p.done} class:flagged={p.flagged} on:click={() => jump(section.key)}>
+    <button type="button" class="chip text-xs" class:done={p.done} class:flagged={p.flagged} on:click={() => jump(section.key)}>
       <span class="letter">{section.letter ?? section.number}</span>{section.short}
-      {#if section.optional}<span class="optional">Optional</span>{/if}
+      {#if section.optional}<span class="optional text-xs">Optional</span>{/if}
       {#if p.total > 0}<span class="count">{p.answered}/{p.total}{#if p.notSeen} &middot; {p.notSeen} not seen{/if}</span>{/if}
     </button>
   {/each}
 </nav>
 
 <style>
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: 4px;
+    padding: 4px 8px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--outline);
     background: var(--surface);
     color: var(--muted);
-    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -47,5 +46,5 @@
   .chip.flagged { border-color: transparent; background: var(--tone-no-bg); color: var(--tone-no-fg); }
   .chip.flagged .letter { color: var(--tone-no-fg); }
   .count { font-variant-numeric: tabular-nums; }
-  .optional { font-size: 10px; text-transform: uppercase; opacity: 0.75; }
+  .optional { text-transform: uppercase; opacity: 0.75; }
 </style>

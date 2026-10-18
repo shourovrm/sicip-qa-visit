@@ -23,6 +23,8 @@
     <button
       type="button"
       class="opt tone-{opt.tone}"
+      class:text-sm={!compact}
+      class:text-xs={compact}
       class:chosen={value === opt.id}
       {disabled}
       role="radio"
@@ -33,25 +35,22 @@
 </div>
 
 <style>
-  .segmented { display: flex; border: 1px solid var(--outline); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .segmented { display: flex; border: 1px solid var(--outline); border-radius: var(--radius-input); overflow: hidden; background: var(--surface); }
   .segmented.disabled { opacity: 0.7; }
   .opt {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 40px;
-    padding: 6px 4px;
+    min-height: var(--control-h);
+    padding: 4px;
     border: none;
     border-left: 1px solid var(--outline);
     background: none;
     color: var(--muted);
     font-weight: 700;
-    font-size: 13px;
-    line-height: 1.2;
     cursor: pointer;
   }
-  /* per-course rows stack several of these controls -- keep them narrow but never shrink the
-     tap target below 48px, the minimum comfortable touch size on a phone screen */
-  .segmented.compact .opt { min-height: 48px; padding: 4px 2px; font-size: 11px; }
+  /* per-course rows stack several of these controls -- keep them narrow */
+  .segmented.compact .opt { padding: 4px 0; }
   .opt:first-child { border-left: none; }
   .opt:disabled { cursor: not-allowed; }
   .opt.chosen.tone-yes { background: var(--tone-yes-bg); color: var(--tone-yes-fg); }

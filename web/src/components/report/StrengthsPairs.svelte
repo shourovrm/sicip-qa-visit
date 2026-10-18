@@ -101,24 +101,24 @@
   <button type="button" class="btn" on:click={draftAllEmpty} disabled={disabled || busyKey !== ''}>
     {busyKey === 'all' ? 'Drafting…' : 'Draft all empty'}
   </button>
-  {#if summary}<span class="summary">{summary}</span>{/if}
+  {#if summary}<span class="summary text-xs">{summary}</span>{/if}
 </div>
 
 {#each block.pairs as pair, index (pair.source)}
   <section class="pair">
-    <h4><span class="pair-no">{index + 1}.</span>{pair.component}</h4>
-    {#if !available[pair.source]}<p class="hint">Nothing marked in section {sectionNumber(pair.source)} yet</p>{/if}
+    <h3><span class="pair-no">{index + 1}.</span>{pair.component}</h3>
+    {#if !available[pair.source]}<p class="hint text-xs">Nothing marked in section {sectionNumber(pair.source)} yet</p>{/if}
     <div class="pair-boxes">
       {#each SIDES as { side, label, fieldOf } (side)}
         {@const key = boxKey(pair, side)}
         {@const fieldKey = fieldOf(pair)}
         <div>
           <div class="box-actions">
-            <button type="button" class="btn-link" on:click={() => draftBox(pair, side)}
+            <button type="button" class="btn-link text-xs" on:click={() => draftBox(pair, side)}
               disabled={disabled || busyKey !== '' || !available[pair.source]}>
               {busyKey === key ? 'Drafting…' : 'Draft from remarks'}
             </button>
-            {#if !disabled && canUndo(key, data.fields[fieldKey])}<button type="button" class="btn-link" on:click={() => useMine(key, fieldKey)}>Use my words</button>{/if}
+            {#if !disabled && canUndo(key, data.fields[fieldKey])}<button type="button" class="btn-link text-xs" on:click={() => useMine(key, fieldKey)}>Use my words</button>{/if}
           </div>
           {#if previews[key]}
             <DraftPreview columns={[{ label, lines: previews[key].lines }]} usedFallback={previews[key].usedFallback}
@@ -134,15 +134,15 @@
 {/each}
 
 <style>
-  .pairs-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
-  .summary { font-size: 12px; color: var(--muted); }
+  .pairs-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .summary { color: var(--muted); }
   .pair { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--outline); }
-  .box-actions { display: flex; gap: 10px; justify-content: flex-end; }
-  h4 { margin: 0 0 6px; font-size: 14px; }
-  .pair-no { color: var(--muted); margin-right: 6px; }
-  .btn-link { font-size: 12px; white-space: nowrap; }
-  .hint { margin: -2px 0 8px; font-size: 12px; color: var(--muted); }
-  .pair-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box-actions { display: flex; gap: 12px; justify-content: flex-end; }
+  h3 { margin: 0 0 8px; }
+  .pair-no { color: var(--muted); margin-right: 8px; }
+  .btn-link { white-space: nowrap; }
+  .hint { margin: 0 0 8px; color: var(--muted); }
+  .pair-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .pair-boxes :global(textarea) { min-height: 88px; }
   @media (max-width: 720px) { .pair-boxes { grid-template-columns: 1fr; gap: 0; } }
 </style>

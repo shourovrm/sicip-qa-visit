@@ -63,27 +63,27 @@
     {#if !suggestion}
       <button
         type="button"
-        class="btn-link improve-btn"
+        class="btn-link improve-btn text-xs"
         on:click={improve}
         disabled={disabled || loading || !online}
       >
         {#if loading}Improving…{:else if !online}Improve wording (Offline){:else}Improve wording{/if}
       </button>
-      {#if mine !== null && text === applied}<button type="button" class="btn-link improve-btn" on:click={useMine}>Use my words</button>{/if}
-      {#if error}<p class="improve-error">{error}</p>{/if}
+      {#if mine !== null && text === applied}<button type="button" class="btn-link improve-btn text-xs" on:click={useMine}>Use my words</button>{/if}
+      {#if error}<p class="improve-error text-xs">{error}</p>{/if}
     {:else}
       <div class="improve-panel">
         <div class="improve-col">
-          <span class="improve-col-label">Yours</span>
-          <p class="improve-text">{text}</p>
+          <span class="improve-col-label eyebrow">Yours</span>
+          <p class="improve-text text-sm">{text}</p>
         </div>
         <div class="improve-col">
-          <span class="improve-col-label">Suggested</span>
-          <p class="improve-text">{suggestion}</p>
+          <span class="improve-col-label eyebrow">Suggested</span>
+          <p class="improve-text text-sm">{suggestion}</p>
         </div>
         <div class="improve-actions">
           <button type="button" class="btn" on:click={keepMine}>Keep mine</button>
-          <button type="button" class="btn btn-primary" on:click={useThis}>Use this</button>
+          <button type="button" class="btn" on:click={useThis}>Use this</button>
         </div>
       </div>
     {/if}
@@ -91,26 +91,17 @@
 {/if}
 
 <style>
-  .improve { margin: -6px 0 12px; }
-  .improve-btn { font-size: 12px; }
-  .improve-error { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  .improve { margin: 0 0 12px; }
+  .improve-error { margin: 4px 0 0; color: var(--muted); }
   .improve-panel {
-    margin-top: 6px;
-    padding: 10px;
+    margin-top: 8px;
+    padding: 8px;
     border: 1px solid var(--outline);
-    border-radius: 10px;
+    border-radius: var(--radius-input);
     background: var(--canvas);
   }
   .improve-col { margin-bottom: 8px; }
-  .improve-col-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .improve-text { margin: 0; font-size: 13px; white-space: pre-wrap; }
+  .improve-col-label { display: block; margin-bottom: 4px; }
+  .improve-text { margin: 0; white-space: pre-wrap; }
   .improve-actions { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

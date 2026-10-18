@@ -32,26 +32,26 @@
 </script>
 
 <section class="panel">
-  <h3>TMS link</h3>
+  <h3 class="eyebrow">TMS link</h3>
   {#if !signedIn}
-    <p class="small">Signed out of TMS. <a href="#/profile">Sign in on Profile</a> to get course, batch and trainee suggestions.</p>
-    {#if isLinked(tms)}<p class="small">Linked to {tms.name} ({tms.institute_id}).</p>{/if}
+    <p class="text-sm muted">Not signed in to TMS. <a href="#/profile">Sign in on Profile</a> to get course, batch and trainee suggestions.</p>
+    {#if isLinked(tms)}<p class="text-sm muted">Linked to {tms.name} ({tms.institute_id}).</p>{/if}
   {:else if isLinked(tms) && !picking}
-    <dl>
+    <dl class="text-sm">
       <dt>Institute</dt><dd>{tms.name || '—'} ({tms.institute_id})</dd>
       <dt>Running</dt>
       <dd>
-        {#if loading}loading…
+        {#if loading}Loading…
         {:else if running.length}{running.map((b) => `${b.courseName} batch ${b.number}`).join(', ')}
         {:else if catalog}none on {visitDate || 'the visit date'}
-        {:else}—{/if}
+        {:else}None{/if}
       </dd>
     </dl>
     {#if fill && !loading}
-      <p class="small">{fill.filled ? `Filled ${fill.filled} empty field${fill.filled === 1 ? '' : 's'} from TMS.` : 'Empty fields are up to date with TMS.'}</p>
+      <p class="text-sm muted">{fill.filled ? `Filled ${fill.filled} empty field${fill.filled === 1 ? '' : 's'} from TMS.` : 'Empty fields are up to date with TMS.'}</p>
     {/if}
     {#if fill?.differences.length && !disabled}
-      <div class="diffs">
+      <div class="diffs text-sm">
         <div class="diffs-head">
           <span>TMS differs ({fill.differences.length})</span>
           <button type="button" class="btn-link" on:click={() => dispatch('use', fill.differences)}>Use all</button>
@@ -59,8 +59,8 @@
         <ul>
           {#each fill.differences as difference}
             <li>
-              <span class="diff-label">{difference.label}{difference.context ? ` — ${difference.context}` : ''}</span>
-              <span class="diff-values">{difference.current} → <b>{difference.value}</b></span>
+              <span class="diff-label">{difference.label}{difference.context ? `: ${difference.context}` : ''}</span>
+              <span class="diff-values">{difference.current} to <b>{difference.value}</b></span>
               <button type="button" class="btn-link" on:click={() => dispatch('use', [difference])}>Use</button>
             </li>
           {/each}
@@ -73,26 +73,25 @@
       {#if !disabled}<button type="button" class="btn-link" on:click={() => (picking = true)}>Change</button>{/if}
     </div>
   {:else if !isLinked(tms)}
-    <p class="small">Not linked to a TMS institute.{#if !disabled} Use <b>Link institute</b> at the top of the report.{/if}</p>
+    <p class="text-sm muted">Not linked.{#if !disabled} Use Link institute at the top of the report.{/if}</p>
   {:else}
-    <p class="small">Pick the institute this report is about.</p>
+    <p class="text-sm muted">Pick the institute this report is about.</p>
     <TmsLinkForm {association} {instituteText} cancellable={picking} on:link={onLink} on:cancel={() => (picking = false)} />
   {/if}
 </section>
 
 <style>
-  .panel { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-card); padding: 14px 16px; }
-  h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  dl { display: grid; grid-template-columns: 82px 1fr; gap: 6px 10px; margin: 0 0 10px; font-size: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-card); padding: 16px; }
+  h3 { margin: 0 0 8px; }
+  dl { display: grid; grid-template-columns: 82px 1fr; gap: 8px 12px; margin: 0 0 8px; }
   dt { color: var(--muted); }
   dd { margin: 0; }
-  .small { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .muted { color: var(--muted); margin: 0 0 8px; }
   .buttons { gap: 12px; }
-  .diffs { margin: 0 0 10px; font-size: 13px; }
+  .diffs { margin: 0 0 8px; }
   .diffs-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
   .diffs ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
   .diffs li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 4px 0; border-top: 1px solid var(--outline); }
   .diff-label { color: var(--muted); grid-column: 1 / -1; }
   .diff-values { overflow-wrap: anywhere; }
-  .btn { border-radius: 8px; border: 1px solid var(--outline); background: var(--surface); font-weight: 600; }
 </style>

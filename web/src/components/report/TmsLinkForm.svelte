@@ -21,5 +21,4 @@
 
 <style>
   .buttons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .btn { border-radius: 8px; border: 1px solid var(--outline); background: var(--surface); font-weight: 600; }
 </style>

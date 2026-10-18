@@ -46,12 +46,12 @@
   <button type="button" class="btn" on:click={draft} disabled={disabled || busy || weaknessCount === 0}>
     {busy ? 'Drafting…' : 'Draft from weaknesses'}
   </button>
-  {#if weaknessCount === 0}<span class="hint">Add weaknesses in section 13 first</span>{/if}
-  {#if notice}<span class="hint">{notice}</span>{/if}
+  {#if weaknessCount === 0}<span class="hint text-xs">Add weaknesses in section 13 first</span>{/if}
+  {#if notice}<span class="hint text-xs">{notice}</span>{/if}
   {#if canUndo && !disabled}<button type="button" class="btn-link" on:click={useMine}>Use my words</button>{/if}
 </div>
 
 <style>
-  .plan-draft { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .hint { font-size: 12px; color: var(--muted); }
+  .plan-draft { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hint { color: var(--muted); }
 </style>

@@ -14,7 +14,7 @@
   let open = expanded
 </script>
 
-<div class="bar" role="region" aria-label="TMS link">
+<div class="bar text-sm" role="region" aria-label="TMS link">
   {#if !signedIn}
     <p><b>Not linked to TMS.</b> <a href="#/profile">Sign in to TMS on Profile</a> to link this report to its institute.</p>
   {:else if open}
@@ -22,13 +22,13 @@
     <TmsLinkForm {association} {instituteText} cancellable={!expanded} on:link={(e) => dispatch('link', e.detail)} on:cancel={() => (open = false)} />
   {:else}
     <p><b>Not linked to TMS.</b> Link its institute for course, batch and trainee suggestions.</p>
-    <button type="button" class="btn btn-primary" on:click={() => (open = true)}>Link institute</button>
+    <button type="button" class="btn" on:click={() => (open = true)}>Link institute</button>
   {/if}
 </div>
 
 <style>
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px;
-    background: var(--surface); border: 1px solid var(--accent); border-left-width: 5px; font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; padding: 8px 16px; border-radius: var(--radius-input);
+    background: var(--surface); border: 1px solid var(--accent); border-left-width: 5px; }
   .bar :global(.picker) { flex: 1 1 100%; }
   p { margin: 0; flex: 1 1 260px; }
 </style>

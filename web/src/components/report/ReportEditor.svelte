@@ -139,7 +139,7 @@
 
   async function close() {
     await flush()
-    if (unsaved && !confirm('The latest answers are not saved (offline). Close anyway and lose them?')) return
+    if (unsaved && !confirm('The latest answers are not saved. Close anyway and lose them?')) return
     dispatch('close')
   }
 
@@ -165,7 +165,7 @@
   }
 
   async function submit() {
-    if (!confirm(`Submit this report? Please check it first. You can take it back to draft at any time to edit it.`)) return
+    if (!confirm(`Submit this report? You can take it back to draft later.`)) return
     await flush()
     if (saveState === 'offline') {
       alert('Could not save the latest answers. Check the connection and try Submit again.')
@@ -423,7 +423,7 @@
 
   <main class="middle">
     {#if needsConversion(report) && !disabled}
-      <div class="convert">
+      <div class="convert text-sm">
         {#if isSurprise}
           <span><b>This report uses the old format.</b> Convert it to get templated remarks, the trainers table, the equipment list, major findings and recommendations. Your answers are kept.</span>
         {:else}
@@ -439,7 +439,7 @@
       {/key}
     {/if}
     {#if progress.customFlags.length > 0}
-      <ul class="custom-flags">{#each progress.customFlags as text}<li>{text}</li>{/each}</ul>
+      <ul class="custom-flags">{#each progress.customFlags as text}<li class="text-xs">{text}</li>{/each}</ul>
     {/if}
     {#each template.sections as section (section.key)}
       {#if section.key === currentKey}
@@ -449,43 +449,43 @@
     {/each}
     <div class="pager">
       {#if previousSection}
-        <button type="button" class="btn" on:click={() => selectSection(previousSection.key)}>← {previousSection.letter ?? previousSection.number} {previousSection.title}</button>
+        <button type="button" class="btn" on:click={() => selectSection(previousSection.key)}>Back: {previousSection.letter ?? previousSection.number} {previousSection.title}</button>
       {:else}<span></span>{/if}
       {#if nextSection}
-        <button type="button" class="btn btn-next" on:click={() => selectSection(nextSection.key)}>Next: {nextSection.letter ?? nextSection.number} {nextSection.title} →</button>
+        <button type="button" class="btn" on:click={() => selectSection(nextSection.key)}>Next: {nextSection.letter ?? nextSection.number} {nextSection.title}</button>
       {/if}
     </div>
   </main>
 
   <aside class="side">
     <section class="panel">
-      <h3>Report</h3>
+      <h3 class="eyebrow">Report</h3>
       <dl>
         <dt>Institute</dt><dd>{meta.institute || '—'}</dd>
         <dt>Partner</dt><dd>{partner || '—'}</dd>
         <dt>Visit date</dt><dd>{meta.visitDate || '—'}</dd>
         <dt>Status</dt>
         <dd>
-          <span class="status" class:submitted={report.status === 'submitted'}>{report.status === 'submitted' ? 'Submitted' : 'Draft'}</span>
-          <span class="save-state">
-            {#if disabled}read-only
-            {:else if saveState === 'saving'}saving…
-            {:else if saveState === 'offline'}offline, not saved
-            {:else}saved{/if}
+          <span class="status text-xs" class:submitted={report.status === 'submitted'}>{report.status === 'submitted' ? 'Submitted' : 'Draft'}</span>
+          <span class="save-state text-sm">
+            {#if disabled}Read only
+            {:else if saveState === 'saving'}Saving
+            {:else if saveState === 'offline'}Not saved (offline)
+            {:else}Saved{/if}
           </span>
         </dd>
       </dl>
-      {#if report.status === 'submitted'}<p class="small">Submitted {new Date(report.submitted_at).toLocaleString()}</p>{/if}
+      {#if report.status === 'submitted'}<p class="text-sm muted">Submitted {new Date(report.submitted_at).toLocaleString()}</p>{/if}
     </section>
 
     <section class="panel">
-      <h3>Progress</h3>
-      <div class="percent">{percent}%</div>
+      <h3 class="eyebrow">Progress</h3>
+      <div class="percent stat-value">{percent}%</div>
       <div class="progress-track"><div class="progress-fill" style="width:{percent}%"></div></div>
-      <p class="small">
+      <p class="text-sm muted">
         {progress.sectionsDone}/{progress.sectionsCounted} sections done{#if openLetters.length}; open: {openLetters.join(', ')}{/if}
       </p>
-      {#if flagTotal > 0}<span class="flag-pill">{flagTotal} flag{flagTotal === 1 ? '' : 's'}</span>{/if}
+      {#if flagTotal > 0}<span class="flag-pill text-xs">{flagTotal} flag{flagTotal === 1 ? '' : 's'}</span>{/if}
     </section>
 
     <TmsPanel signedIn={Boolean($tmsSession)} tms={data.tms} {catalog} visitDate={meta.visitDate} association={partner}
@@ -493,16 +493,16 @@
       on:link={linkTms} on:refresh={refreshTms} on:use={useTms} />
 
     <section class="panel actions">
-      <h3>Export</h3>
-      <button type="button" class="btn" on:click={() => onPrint?.(template, data, meta)}>{hasNarrative ? 'Print / PDF — Form' : 'Print / PDF'}</button>
-      {#if hasNarrative}<button type="button" class="btn" on:click={() => onNarrative?.(template, data, meta)}>Print / PDF — Narrative</button>{/if}
-      <button type="button" class="btn" on:click={() => onDocx?.(template, data, meta)}>{hasNarrative ? 'Word — Form' : 'Word'}</button>
-      {#if hasNarrative}<button type="button" class="btn" on:click={() => onNarrativeDocx?.(template, data, meta)}>Word — Narrative</button>{/if}
+      <h3 class="eyebrow">Export</h3>
+      <button type="button" class="btn" on:click={() => onPrint?.(template, data, meta)}>{hasNarrative ? 'Form (PDF)' : 'Report (PDF)'}</button>
+      {#if hasNarrative}<button type="button" class="btn" on:click={() => onNarrative?.(template, data, meta)}>Narrative (PDF)</button>{/if}
+      <button type="button" class="btn" on:click={() => onDocx?.(template, data, meta)}>{hasNarrative ? 'Form (Word)' : 'Report (Word)'}</button>
+      {#if hasNarrative}<button type="button" class="btn" on:click={() => onNarrativeDocx?.(template, data, meta)}>Narrative (Word)</button>{/if}
       {#if !disabled && report.status === 'draft'}
-        <button type="button" class="btn btn-primary" on:click={submit}>Review & submit</button>
+        <button type="button" class="btn btn-primary" on:click={submit}>Submit report</button>
       {/if}
       {#if canReopen}<button type="button" class="btn" on:click={reopen}>Back to draft</button>{/if}
-      <div class="minor">
+      <div class="minor text-sm">
         <button type="button" class="btn-link" on:click={close}>Close</button>
         {#if canRevert}<button type="button" class="btn-link" on:click={revert} title="Switch this report back to the old questions">Old format</button>{/if}
         {#if !disabled && report.status === 'draft'}<button type="button" class="btn-link danger" on:click={del}>Delete</button>{/if}
@@ -512,33 +512,32 @@
 </div>
 
 <style>
-  .editor { display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
+  .editor { display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 24px; align-items: start; }
   .rail-col { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
   .chips-narrow { display: none; }
-  .side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 24px); overflow-y: auto; }
   .middle { min-width: 0; }
-  .panel { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-card); padding: 14px 16px; }
-  .panel h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  dl { display: grid; grid-template-columns: 82px 1fr; gap: 6px 10px; margin: 0; font-size: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-card); padding: 16px; }
+  .panel h3 { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  dl { display: grid; grid-template-columns: 82px 1fr; gap: 8px 12px; margin: 0; }
   dt { color: var(--muted); }
   dd { margin: 0; }
-  .status { display: inline-block; padding: 1px 10px; border-radius: var(--radius-pill); background: var(--tone-partial-bg); color: var(--tone-partial-fg); font-weight: 700; font-size: 13px; }
+  .status { display: inline-block; padding: 0 8px; border-radius: var(--radius-pill); background: var(--tone-partial-bg); color: var(--tone-partial-fg); font-weight: 700; }
   .status.submitted { background: var(--status-success-bg); color: var(--status-success-fg); }
-  .save-state { font-size: 13px; color: var(--muted); }
-  .small { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  .percent { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
-  .progress-track { height: 6px; border-radius: 3px; background: var(--outline); overflow: hidden; }
+  .save-state { color: var(--muted); }
+  p.muted { margin: 8px 0 0; }
+  .percent { margin-bottom: 8px; }
+  .progress-track { height: 6px; border-radius: var(--radius-pill); background: var(--outline); overflow: hidden; }
   .progress-fill { height: 100%; background: var(--tone-yes-fg); transition: width 200ms; }
-  .flag-pill { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--tone-no-bg); color: var(--tone-no-fg); }
+  .flag-pill { display: inline-block; margin-top: 8px; font-weight: 700; padding: 0 8px; border-radius: var(--radius-pill); background: var(--tone-no-bg); color: var(--tone-no-fg); }
   .actions { display: flex; flex-direction: column; gap: 8px; }
-  .actions .btn { width: 100%; border-radius: 8px; border-color: var(--outline); background: var(--surface); font-weight: 600; }
-  .actions .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; }
-  .minor { display: flex; gap: 16px; justify-content: center; margin-top: 4px; font-size: 14px; }
-  .danger { color: var(--danger); }
-  .custom-flags { margin: 0 0 8px; padding-left: 18px; font-size: 13px; color: var(--tone-no-fg); }
-  .convert { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; background: var(--surface); border: 1px solid var(--outline); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+  .actions .btn { width: 100%; }
+  .minor { display: flex; gap: 16px; justify-content: center; margin-top: 4px; }
+  .custom-flags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .custom-flags li { padding: 0 8px; border-radius: var(--radius-pill); background: var(--tone-no-bg); color: var(--tone-no-fg); }
+  .convert { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-input); padding: 8px 12px; margin: 0 0 12px; }
   .pager { display: flex; justify-content: space-between; gap: 12px; margin: 20px 0 40px; padding-top: 16px; border-top: 1px solid var(--outline); }
-  .btn-next { background: var(--primary); color: var(--on-primary); }
 
   /* narrow screens: rail -> chip strip on top, side panel under the section */
   @media (max-width: 1100px) {

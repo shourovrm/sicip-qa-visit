@@ -86,7 +86,7 @@
 
 <div class="picker">
   {#if loading}
-    <p class="muted">Loading TMS partners…</p>
+    <p class="muted text-sm">Loading TMS partners…</p>
   {:else if error}
     <p class="err">{error}</p>
   {:else}
@@ -106,7 +106,7 @@
 </div>
 
 <style>
-  .two { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-  .field { margin-bottom: 6px; }
-  p { margin: 4px 0; font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  .field { margin-bottom: 8px; }
+  p { margin: 4px 0; }
 </style>

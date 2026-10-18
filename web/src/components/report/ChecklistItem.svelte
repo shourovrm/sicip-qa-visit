@@ -24,7 +24,7 @@
   $: answer = check?.answer ?? ''
   $: remarks = check?.remarks ?? ''
   $: perCourseMode = Boolean(item.perCourse) && courses.length >= 2
-  let remarksOpen = false // "+ Add remarks" reveal state, local only -- not persisted
+  let remarksOpen = false // "Add remarks" reveal state, local only -- not persisted
 
   function setAnswer(event) {
     dispatch('change', { answer: event.detail, remarks })
@@ -45,14 +45,14 @@
 </script>
 
 <div class="item">
-  <div class="item-text">
+  <div class="item-text text-sm">
     <span class="item-number">{index}.</span>{item.text}
-    {#if item.perCourse}<span class="per-course-tag">Per course</span>{/if}
+    {#if item.perCourse}<span class="per-course-tag text-xs">Per course</span>{/if}
   </div>
   {#if perCourseMode}
     {#each courses as c (c._id)}
       <div class="course-row">
-        <div class="course-row-label">{c.course}<span class="course-row-batch">Batch {c.batch || '—'}</span></div>
+        <div class="course-row-label text-sm">{c.course}<span class="course-row-batch text-xs">Batch {c.batch || '—'}</span></div>
         <AnswerSegmented options={answers} value={check?.courses?.[c._id] ?? ''} {disabled} compact
           on:change={(e) => setCourseAnswer(c._id, e.detail)} />
       </div>
@@ -61,22 +61,22 @@
     <AnswerSegmented options={answers} value={answer} {disabled} on:change={setAnswer} />
   {/if}
   {#if remarks || remarksOpen}
-    <textarea class="remarks" placeholder="Remarks" rows="1" value={remarks} on:input={setRemarks} {disabled}></textarea>
+    <textarea class="remarks text-sm" placeholder="Remarks" rows="1" value={remarks} on:input={setRemarks} {disabled}></textarea>
     <ImproveWording text={remarks} label={item.text} {disabled} on:change={onImprove} />
   {:else}
-    <button type="button" class="btn-link add-remarks" on:click={() => (remarksOpen = true)} {disabled}>+ Add remarks</button>
+    <button type="button" class="btn-link add-remarks text-xs" on:click={() => (remarksOpen = true)} {disabled}>Add remarks</button>
   {/if}
 </div>
 
 <style>
-  .item { padding: 14px 0; border-top: 1px solid var(--outline); }
+  .item { padding: 12px 0; border-top: 1px solid var(--outline); }
   .item:first-child { border-top: none; }
-  .item-text { font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .item-text { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
   .item-number { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .per-course-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--canvas); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 1px 7px; }
+  .per-course-tag { font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--canvas); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 0 8px; }
   .course-row { margin-bottom: 8px; }
-  .course-row-label { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-  .course-row-batch { font-size: 11px; font-weight: 600; color: var(--muted); }
-  .remarks { margin-top: 8px; font-size: 13px; min-height: 36px; }
-  .add-remarks { margin-top: 6px; font-size: 12px; }
+  .course-row-label { display: flex; align-items: baseline; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+  .course-row-batch { font-weight: 600; color: var(--muted); }
+  .remarks { margin-top: 8px; min-height: var(--control-h); }
+  .add-remarks { margin-top: 4px; }
 </style>

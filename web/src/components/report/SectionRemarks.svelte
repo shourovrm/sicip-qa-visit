@@ -47,7 +47,7 @@
 </script>
 
 <div class="remarks">
-  <h4>{block.heading ?? 'Remarks'}{#if block.manual}<span class="hint"> — printed under the table, one bullet per line</span>{/if}</h4>
+  <h3>{block.heading ?? 'Remarks'}{#if block.manual}<span class="hint text-sm">: printed under the table, one bullet per line</span>{/if}</h3>
   {#if block.manual}
     <textarea rows="4" value={entry?.text ?? ''} {disabled} placeholder="One point per line"
       on:input={(e) => setManual(e.target.value)}></textarea>
@@ -58,29 +58,29 @@
     <div class="actions">
       {#if entry?.text}<button type="button" class="btn-link" on:click={reset}>Reset</button>{/if}
       <button type="button" class="btn-link" on:click={() => (editing = false)}>Cancel</button>
-      <button type="button" class="btn btn-primary" on:click={save}>Save</button>
+      <button type="button" class="btn" on:click={save}>Save</button>
     </div>
   {:else}
     {#if lines.length === 0}
-      <p class="empty">Nothing yet. Answer the items above and their sentences appear here.</p>
+      <p class="empty text-xs">Nothing yet. Answer the items above and their sentences appear here.</p>
     {:else}
-      <ul>{#each lines as line}<li class:neg={line.neg}>{line.text}</li>{/each}</ul>
-      {#if !disabled}<button type="button" class="btn-link edit" on:click={startEdit}>Edit</button>{/if}
+      <ul class="text-sm">{#each lines as line}<li class:neg={line.neg}>{line.text}</li>{/each}</ul>
+      {#if !disabled}<button type="button" class="btn-link edit text-xs" on:click={startEdit}>Edit</button>{/if}
     {/if}
-    {#if stale}<p class="stale">Answers changed after your edit, so the remarks were rebuilt. Edit to write them again.</p>{/if}
+    {#if stale}<p class="stale text-xs">Answers changed after your edit, so the remarks were rebuilt. Edit to write them again.</p>{/if}
   {/if}
 </div>
 
 <style>
-  .remarks { border: 1px solid var(--outline); border-left: 3px solid var(--primary); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
-  h4 { margin: 0 0 6px; font-size: 13px; }
-  ul { margin: 0; padding-left: 18px; font-size: 13px; }
-  li { margin: 2px 0; }
+  .remarks { border: 1px solid var(--outline); border-left: 4px solid var(--primary); border-radius: var(--radius-input); padding: 8px 12px; margin-top: 12px; }
+  h3 { margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
   li.neg::marker { color: var(--danger); }
-  .empty { margin: 0; font-size: 12px; color: var(--muted); font-style: italic; }
-  .edit { font-size: 12px; margin-top: 4px; }
-  textarea { width: 100%; font-size: 13px; }
-  .actions { display: flex; justify-content: flex-end; gap: 10px; align-items: center; margin-top: 6px; }
+  .empty { margin: 0; color: var(--muted); font-style: italic; }
+  .edit { margin-top: 4px; }
+  textarea { width: 100%; }
+  .actions { display: flex; justify-content: flex-end; gap: 12px; align-items: center; margin-top: 8px; }
   .hint { font-weight: 400; color: var(--muted); }
-  .stale { margin: 4px 0 0; font-size: 12px; color: var(--danger); }
+  .stale { margin: 4px 0 0; color: var(--muted); }
 </style>

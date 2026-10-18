@@ -110,15 +110,15 @@
 
 <div class="cards">
   {#if linked && cards.length === 0}
-    <p class="empty-link">No courses yet. <button type="button" class="btn-link" on:click={jumpToSource}>Add courses in section A</button></p>
+    <p class="empty-link text-sm">No courses yet. <button type="button" class="btn-link" on:click={jumpToSource}>Add courses in section A</button></p>
   {:else if tabs}
     <div class="tab-strip" role="tablist">
       {#each cards as card, index (card._id ?? index)}
         {@const p = cardProgress(card)}
         <button type="button" class="tab" role="tab" aria-selected={index === activeTab}
           class:active={index === activeTab} class:done={p.done} on:click={() => (activeTab = index)}>
-          <span class="tab-label">{linked ? linkedHeader(card, index) : cardTitle(card, index)}</span>
-          {#if p.total > 0}<span class="tab-count">{p.answered}/{p.total} answered</span>{/if}
+          <span class="tab-label text-sm">{linked ? linkedHeader(card, index) : cardTitle(card, index)}</span>
+          {#if p.total > 0}<span class="tab-count text-xs">{p.answered}/{p.total} answered</span>{/if}
         </button>
       {/each}
     </div>
@@ -138,10 +138,10 @@
       <div class="card entry">
         <div class="entry-header">
           {#if linked}
-            <span class="entry-title">{linkedHeader(card, index)}</span>
+            <span class="entry-title text-sm">{linkedHeader(card, index)}</span>
           {:else}
-            <span class="entry-title">{cardTitle(card, index)}</span>
-            {#if !disabled}<button type="button" class="btn-link remove" on:click={() => removeCard(index)}>Remove</button>{/if}
+            <span class="entry-title text-sm">{cardTitle(card, index)}</span>
+            {#if !disabled}<button type="button" class="btn-link danger remove" on:click={() => removeCard(index)}>Remove</button>{/if}
           {/if}
         </div>
         <div class="entry-fields">
@@ -153,14 +153,14 @@
                 on:change={(e) => setField(index, field.key, e.detail)} />
               <!-- QA 1.50: the printed percentage, read-only (worked out at print time) -->
               {#if field.percentOf && percentOnly(card[field.key], card[field.percentOf])}
-                <p class="percent">{percentOnly(card[field.key], card[field.percentOf])} of {block.fields.find((f) => f.key === field.percentOf)?.label ?? field.percentOf}</p>
+                <p class="percent text-xs">{percentOnly(card[field.key], card[field.percentOf])} of {block.fields.find((f) => f.key === field.percentOf)?.label ?? field.percentOf}</p>
               {/if}
             </div>
           {/each}
         </div>
         {#if block.compare}
           {@const state = compareState(card)}
-          <p class="compare" class:match={state === 'match'} class:mismatch={state === 'mismatch'}>
+          <p class="compare text-sm" class:match={state === 'match'} class:mismatch={state === 'mismatch'}>
             {#if state === 'need'}Enter {block.compare.fields.length} figures to check for a mismatch.
             {:else if state === 'match'}{block.compare.gapPct != null ? 'Headcount is in line with the 7-day average.' : 'Figures match.'}
             {:else}{block.compare.message}{/if}
@@ -170,37 +170,36 @@
     {/each}
   {/if}
   {#if !disabled && !linked}
-    <button type="button" class="btn add-card" on:click={addCard}>+ Add {block.itemLabel.toLowerCase()}</button>
+    <button type="button" class="btn add-card" on:click={addCard}>Add {block.itemLabel.toLowerCase()}</button>
   {/if}
 </div>
 
 <style>
   .cards { margin-top: 8px; }
-  .percent { margin: -6px 0 8px; font-size: 12px; color: var(--muted); }
+  .percent { margin: 4px 0 8px; color: var(--muted); }
   .entry { margin-bottom: 12px; }
   .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .entry-title { font-weight: 700; font-size: 13px; }
-  .remove { color: var(--danger); }
-  .empty-link { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
-  .compare { margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: var(--canvas); color: var(--muted); }
+  .entry-title { font-weight: 700; }
+  .empty-link { color: var(--muted); margin: 4px 0 12px; }
+  .compare { margin: 4px 0 0; padding: 8px; border-radius: var(--radius-input); background: var(--canvas); color: var(--muted); }
   .compare.match { background: var(--tone-yes-bg); color: var(--tone-yes-fg); font-weight: 700; }
   .compare.mismatch { background: var(--tone-no-bg); color: var(--tone-no-fg); font-weight: 700; }
-  .add-card { background: var(--surface); border: 1px solid var(--outline); border-radius: 8px; color: var(--ink); font-weight: 600; margin-top: 4px; }
+  .add-card { margin-top: 4px; }
   /* laptop: a card's short fields sit side by side, long text takes the full row */
-  .entry-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 14px; }
+  .entry-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 12px; }
   .entry-fields .wide { grid-column: 1 / -1; }
 
-  .tab-strip { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+  .tab-strip { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
   .tab {
     flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 0;
     min-width: 120px;
     padding: 8px 12px;
     border: 1px solid var(--outline);
-    border-radius: 10px;
+    border-radius: var(--radius-input);
     background: var(--surface);
     color: var(--muted);
     cursor: pointer;
@@ -208,6 +207,6 @@
   .tab.active { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); color: var(--ink); }
   .tab.done { border-color: transparent; background: var(--tone-yes-bg); color: var(--tone-yes-fg); }
   .tab.done.active { box-shadow: inset 0 0 0 1px var(--tone-yes-fg); }
-  .tab-label { font-size: 13px; font-weight: 700; white-space: nowrap; }
-  .tab-count { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tab-label { font-weight: 700; white-space: nowrap; }
+  .tab-count { font-variant-numeric: tabular-nums; }
 </style>

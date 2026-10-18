@@ -29,11 +29,11 @@
 </script>
 
 <div class="evidence">
-  <div class="label">Evidence seen</div>
+  <div class="label text-sm">Evidence seen</div>
   {#if entries.length}
     <ul class="chips">
       {#each entries as entry (entry._id)}
-        <li class="chip">
+        <li class="chip text-sm">
           <span>{evidenceLabel(entry)}</span>
           {#if !disabled}<button type="button" class="x" aria-label="Remove {entry.name}" on:click={() => dispatch('remove', entry._id)}>×</button>{/if}
         </li>
@@ -50,11 +50,11 @@
 </div>
 
 <style>
-  .evidence { margin-top: 10px; }
-  .label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .chips { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 3px 4px 3px 10px; border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--canvas); }
-  .x { border: none; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: var(--muted); padding: 0 4px; }
-  .add { display: flex; gap: 6px; }
-  .add input { flex: 1; min-width: 0; font-size: 13px; }
+  .evidence { margin-top: 8px; }
+  .label { font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .chips { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--canvas); }
+  .x { border: none; background: none; cursor: pointer; line-height: 1; color: var(--muted); padding: 0 4px; }
+  .add { display: flex; gap: 8px; }
+  .add input { flex: 1; min-width: 0; }
 </style>
