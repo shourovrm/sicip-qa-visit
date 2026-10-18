@@ -7,6 +7,8 @@
 // card add/remove, flag tick) or editDebounced for free-typed text (spec: debounce ~400ms).
 package bd.sicip.qavisit.ui.reports
 
+import bd.sicip.qavisit.ui.common.SectionLabel
+
 import androidx.compose.foundation.shape.CircleShape
 import java.time.LocalTime
 import androidx.compose.material3.FilledTonalButton
@@ -451,10 +453,8 @@ private fun ChecklistRemarksField(
 // small "PER COURSE" tag next to a perCourse item's question (spec).
 @Composable
 fun PerCourseTag(modifier: Modifier = Modifier) {
-    Text(
-        "PER COURSE",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    SectionLabel(
+        "Per course",
         modifier = modifier
             .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .padding(horizontal = 8.dp, vertical = 2.dp),
@@ -849,10 +849,8 @@ fun ReportBlockView(
 // chip) -- reused by ReportHub.kt's SectionRow and ReportSectionScreen.kt's top bar title.
 @Composable
 fun OptionalTag(modifier: Modifier = Modifier) {
-    Text(
-        "OPTIONAL",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    SectionLabel(
+        "Optional",
         modifier = modifier
             .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .padding(horizontal = 8.dp, vertical = 2.dp),

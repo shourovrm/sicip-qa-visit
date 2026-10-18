@@ -305,7 +305,7 @@ fun ReportReview(
             item {
                 Text(
                     if (editor.report.status != "submitted") {
-                        "After submitting, the report becomes read-only. You can take the report back to draft later. The PDF can be shared at any time."
+                        "After submitting, the report becomes read only. You can take the report back to draft later. The PDF can be shared at any time."
                     } else {
                         "This report is submitted. You can take the report back to draft later. The PDF can be shared at any time."
                     },

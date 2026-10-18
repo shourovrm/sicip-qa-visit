@@ -112,7 +112,7 @@ fun TripScreen(
 
         item { SectionLabel("Activities") }
         items(activities) { activity ->
-            Text("${activity.at.take(16).replace("T", " ")} — ${activity.note}", style = MaterialTheme.typography.bodySmall)
+            Text("${activity.at.take(16).replace("T", " ")} · ${activity.note}", style = MaterialTheme.typography.bodySmall)
         }
         item {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

@@ -325,7 +325,7 @@ private fun OrphanTripCard(trip: Trip, onDelete: (() -> Unit)?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "No visit attached — add or restore a visit to bill this tour",
+                "No visit attached. Add or restore a visit to bill this tour.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

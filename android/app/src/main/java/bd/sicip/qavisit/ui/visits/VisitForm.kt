@@ -283,7 +283,7 @@ fun VisitForm(
 
         if (!datesOk) {
             Text(
-                "End date must be on/after start date",
+                "End date must not be before the start date",
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -369,7 +369,7 @@ fun VisitForm(
 // extra delete-dialog sentence for a visit on a tour: last visit takes the tour (and travels) with it.
 private fun deleteTourNote(onTour: Boolean, emptiedTour: EmptiedTour?): String {
     if (!onTour) return ""
-    if (emptiedTour == null) return " This visit is part of a tour -- deleting it removes it from that tour."
+    if (emptiedTour == null) return " This visit is part of a tour. Deleting it removes it from that tour."
     val travels = when (emptiedTour.travelCount) {
         0 -> ""
         1 -> " and its 1 travel"

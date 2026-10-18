@@ -43,7 +43,7 @@ fun rememberTmsInstituteChoices(purpose: String, association: String, district: 
             return@LaunchedEffect
         }
         if (!loggedIn) {
-            choices = TmsInstituteChoices(note = "Log in to TMS in Settings to pick from TMS")
+            choices = TmsInstituteChoices(note = "Sign in to TMS in Settings to pick from TMS")
             return@LaunchedEffect
         }
         try {

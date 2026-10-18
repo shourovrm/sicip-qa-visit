@@ -179,11 +179,7 @@ fun ReportsScreen(officerId: String, db: AppDb, onOpenReport: (String) -> Unit) 
                 }
                 if (!showSubmitted && noReportVisits.isNotEmpty()) {
                     item {
-                        Text(
-                            "VISITS TODAY WITH NO REPORT",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SectionLabel("Visits today with no report")
                     }
                     items(noReportVisits) { visit ->
                         NoReportVisitRow(

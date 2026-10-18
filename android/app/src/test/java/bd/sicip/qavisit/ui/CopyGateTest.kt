@@ -6,6 +6,7 @@ import org.junit.Test
 
 class CopyGateTest {
     private val stringLiteral = Regex(""""((?:[^"\\]|\\.)*)"""")
+    private val templateExpression = Regex("""\$\{[^}]*}|\$\w+""")
     private val bannedWords = listOf(
         Regex("""\bplease\b""", RegexOption.IGNORE_CASE),
         Regex("""\binvalid\b""", RegexOption.IGNORE_CASE),
@@ -26,7 +27,7 @@ class CopyGateTest {
     )
     private val bannedSubstrings = listOf("↗", "Forgot password?", "We'll", " -- ", " — ", "--")
     private val allowedUppercase = setOf("SICIP", "TA/DA", "TADA", "TMS", "PDF", "APK", "URL", "QA", "API", "AM", "PM")
-    private val uppercaseWord = Regex("""^[A-Z][A-Z/]*$""")
+    private val uppercaseWord = Regex("""^[A-Z][A-Z/]+$""")
 
     private fun hasShoutingText(literal: String): Boolean {
         val words = literal.trim().split(Regex("""\s+""")).filter { it.isNotEmpty() }
@@ -38,16 +39,21 @@ class CopyGateTest {
     // navigation routes such as "trip/{tripId}" are identifiers, not visible text
     private val routeLiteral = Regex("""^[a-z_]+[/?][^ ]*$""")
 
-    private fun violatesCopyRules(literal: String): Boolean =
-        !routeLiteral.matches(literal) && (bannedWords.any { it.containsMatchIn(literal) } ||
+    private fun violatesCopyRules(raw: String): Boolean {
+        if (routeLiteral.matches(raw)) return false
+        // `${trip.startedAt}` is code, not words the officer reads
+        val literal = raw.replace(templateExpression, " ").trim()
+        return bannedWords.any { it.containsMatchIn(literal) } ||
             bannedSubstrings.any { it in literal } ||
-            hasShoutingText(literal))
+            hasShoutingText(literal)
+    }
 
     @Test
     fun uiStringLiteralsFollowTheCopyRules() {
         val violations = mutableListOf<String>()
         for (line in UiSourceScanner.codeLines()) {
-            if (line.text.trimStart().startsWith("import ")) continue
+            val trimmed = line.text.trimStart()
+            if (trimmed.startsWith("import ") || trimmed.startsWith("@")) continue
             val hit = stringLiteral.findAll(line.text).any { violatesCopyRules(it.groupValues[1]) }
             if (hit) violations += "${line.path}:${line.lineNumber}  ${line.text.trim()}"
         }
