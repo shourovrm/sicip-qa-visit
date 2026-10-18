@@ -6,6 +6,7 @@
   import { isAdmin } from '../lib/auth.js'
   import { officers } from '../lib/officers.js'
   import Dropdown from '../components/Dropdown.svelte'
+  import Pill from '../components/Pill.svelte'
 
   let meta = {}
   let trips = []
@@ -68,16 +69,16 @@
       <p class="muted">Loading…</p>
     {:else}
       <div class="field">
-        <label for="ver">latest_version</label>
+        <label for="ver">Latest version</label>
         <div class="row"><input id="ver" type="text" bind:value={meta.latest_version} />
           <button class="btn" on:click={() => save('latest_version')}>Save</button></div>
       </div>
       <div class="field">
-        <label for="apk">apk_url</label>
+        <label for="apk">APK download link</label>
         <div class="row"><input id="apk" type="text" bind:value={meta.apk_url} />
           <button class="btn" on:click={() => save('apk_url')}>Save</button></div>
       </div>
-      {#if saved}<p class="muted">Saved {saved}.</p>{/if}
+      {#if saved}<p class="muted">Saved.</p>{/if}
     {/if}
   </div>
 
@@ -93,7 +94,7 @@
             <tr>
               <td><input type="text" bind:value={draft.name} /></td>
               <td class="muted">{o.email}</td>
-              <td><Dropdown bind:value={draft.role} options={[['officer', 'officer'], ['admin', 'admin']]} /></td>
+              <td><Dropdown bind:value={draft.role} options={[['officer', 'Officer'], ['admin', 'Admin']]} /></td>
               <td><input type="checkbox" bind:checked={draft.active} /></td>
               <td>
                 <button class="btn-link" on:click={() => saveOfficer(o.id)}>Save</button>
@@ -102,11 +103,12 @@
             </tr>
           {:else}
             <tr>
-              <td>{o.name}</td><td>{o.email}</td><td>{o.role}</td><td>{o.active ? 'yes' : 'no'}</td>
+              <td>{o.name}</td><td>{o.email}</td><td>{o.role === 'admin' ? 'Admin' : 'Officer'}</td>
+              <td><Pill tone={o.active ? 'success' : 'office'}>{o.active ? 'Active' : 'Inactive'}</Pill></td>
               <td>
                 <button class="btn-link" on:click={() => startEditOfficer(o)}>Edit</button>
                 {#if activeTour}
-                  <button class="btn-link" on:click={() => endTour(o, activeTour)}>End tour</button>
+                  <button class="btn-link danger" on:click={() => endTour(o, activeTour)}>End tour</button>
                 {/if}
               </td>
             </tr>
@@ -114,18 +116,16 @@
         {/each}
       </tbody>
     </table>
-    <p class="muted">Full account deletion/password reset for others: local <code>tools/</code> scripts (service key never touches the browser).</p>
+    <p class="muted">Deleting accounts and resetting other officers' passwords is done with the admin scripts, not here.</p>
   </div>
 
   <div class="card">
-    <h2>Edit/delete any record</h2>
-    <p class="muted">Use the Visits and Tours pages directly — admins can edit or delete any officer's rows there (not just their own).</p>
+    <h2>Other records</h2>
+    <p class="muted">Admins edit or delete any officer's rows on the Visits and Tours pages.</p>
   </div>
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
-  h2 { font-size: 15px; margin: 0 0 12px; }
   .card { margin-bottom: 16px; }
   .officers-note table { margin-bottom: 12px; }
 </style>
