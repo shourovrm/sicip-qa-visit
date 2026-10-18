@@ -168,7 +168,11 @@
   // shared template fetch -- same missing-file error message for both bill kinds
   async function fetchTemplate(path) {
     const resp = await fetch(path)
-    if (!resp.ok) throw new Error(`Template not found at ${path} (run \`bun run build\` or copy it into public/ for dev).`)
+    if (!resp.ok) {
+      // dev detail stays in the console; the officer gets the short message
+      console.error(`Template not found at ${path} (run \`bun run build\` or copy it into public/ for dev).`)
+      throw new Error('Bill template missing. Reload the page; if it persists tell the admin.')
+    }
     return resp.arrayBuffer()
   }
 
@@ -211,7 +215,7 @@
   }
 
   async function submitBill() {
-    if (!confirm(`Submit bill for ${selected.size} tour(s)? This freezes the amounts and marks them submitted.`)) return
+    if (!confirm(`Submit a bill for ${selected.size} ${selected.size === 1 ? 'tour' : 'tours'}? The amounts are frozen and the tours are marked billed.`)) return
     busy = true
     genErr = ''
     try {
@@ -261,7 +265,7 @@
   <div class="card">
     <h2>New bill</h2>
     {#if trips.length === 0}
-      <p class="muted">No finished, unsubmitted tours to bill.</p>
+      <p class="muted">No finished tours waiting for a bill. End a tour first.</p>
     {:else}
       <table>
         <thead><tr><th><input type="checkbox" aria-label="Select all tours" disabled={selectableTripIds.length === 0} checked={allSelected} on:change={toggleAll} /></th><th>Institutes</th><th>Dates</th><th>Visits</th><th>Category</th><th>Travel</th></tr></thead>
@@ -275,7 +279,7 @@
               <td><input type="checkbox" disabled={orphan} checked={selected.has(t.id)} on:change={() => toggle(t.id)} /></td>
               {#if orphan}
                 <td colspan="5" class="muted">
-                  No visit attached — add or restore a visit to bill this tour
+                  No visit attached. Add or restore a visit to bill this tour.
                   {#if tVisits.length === 0}
                     <button class="btn btn-danger" on:click={() => deleteTour(t.id)}>Delete tour</button>
                   {/if}
@@ -293,20 +297,20 @@
       </table>
 
       {#if selected.size > 0}
-        <h3>Preview</h3>
+        <h3 class="eyebrow">Preview</h3>
         {#each orderedTripIds as tripId (tripId)}
           {@const pv = visits.find((v) => v.trip_id === tripId && !v.is_additional)}
           {@const tLegs = legs.filter((l) => l.trip_id === tripId).sort((a, b) => (a.dep_date + a.dep_time).localeCompare(b.dep_date + b.dep_time))}
           <div class="preview-trip">
             <p><b>{purposeLineForTrip(tripId, visits)}</b></p>
             <div class="row-wrap cat-row">
-              <div class="field" style="width:280px">
+              <div class="field cat-field">
                 <label for="cat-{tripId}">Category</label>
                 <Dropdown id="cat-{tripId}" value={pv.category} options={Object.entries(CATEGORY_LABELS)} on:change={(e) => setCategory(tripId, e.target.value)} />
               </div>
               <div class="muted derived">Nights: {suggestedNights(pv.category)} · Food days: {suggestedFood(pv.category)}</div>
             </div>
-            <h3>Travel details</h3>
+            <h3 class="eyebrow">Travel details</h3>
             <table>
               <thead><tr><th>Dep</th><th>Arr</th><th>Mode</th><th>Class</th><th>Fare</th><th>Remarks</th><th></th></tr></thead>
               <tbody>
@@ -324,18 +328,21 @@
                 {/each}
               </tbody>
             </table>
-            <button class="btn" on:click={() => newLeg(tripId)}>+ Add travel</button>
+            <button class="btn" on:click={() => newLeg(tripId)}>Add travel</button>
           </div>
         {/each}
 
-        <p class="totals">TA: {totals.ta} · Accommodation: {totals.accommodation} · Food: {totals.food} · <b>Net: {totals.net}</b></p>
+        <p class="totals text-sm">TA: {totals.ta} · Accommodation: {totals.accommodation} · Food: {totals.food} · <b>Net: {totals.net}</b></p>
         {#if genErr}<p class="err">{genErr}</p>{/if}
         {#if submittedMsg}<p class="muted">{submittedMsg}</p>{/if}
-        <div class="row">
-          <button class="btn" disabled={busy} on:click={downloadXlsx}>Download TADA Bill .xlsx</button>
-          <button class="btn" disabled={busy} on:click={downloadPdf}>Download TADA Bill PDF</button>
-          <button class="btn" disabled={busy} on:click={downloadLocalXlsx}>Download Local Bill .xlsx</button>
-          <button class="btn" disabled={busy} on:click={downloadLocalPdf}>Download Local Bill PDF</button>
+        <h3 class="eyebrow">Download</h3>
+        <div class="row-wrap download-row">
+          <button class="btn" disabled={busy} on:click={downloadXlsx}>TA/DA bill (Excel)</button>
+          <button class="btn" disabled={busy} on:click={downloadPdf}>TA/DA bill (PDF)</button>
+          <button class="btn" disabled={busy} on:click={downloadLocalXlsx}>Local bill (Excel)</button>
+          <button class="btn" disabled={busy} on:click={downloadLocalPdf}>Local bill (PDF)</button>
+        </div>
+        <div class="row submit-row">
           <button class="btn btn-primary" disabled={busy} on:click={submitBill}>Submit bill</button>
         </div>
       {/if}
@@ -356,10 +363,10 @@
               <td>{b.net}</td>
               <td>{b.data.trips.length}</td>
               <td>
-                <button class="btn-link" on:click={() => regenerate(b)}>Download TADA Bill .xlsx</button>
-                <button class="btn-link" on:click={() => regeneratePdf(b)}>Download TADA Bill PDF</button>
-                <button class="btn-link" on:click={() => regenerateLocalXlsx(b)}>Download Local Bill .xlsx</button>
-                <button class="btn-link" on:click={() => regenerateLocalPdf(b)}>Download Local Bill PDF</button>
+                <button class="btn-link" on:click={() => regenerate(b)}>Excel</button> ·
+                <button class="btn-link" on:click={() => regeneratePdf(b)}>PDF</button> ·
+                <button class="btn-link" on:click={() => regenerateLocalXlsx(b)}>Local Excel</button> ·
+                <button class="btn-link" on:click={() => regenerateLocalPdf(b)}>Local PDF</button>
               </td>
             </tr>
           {/each}
@@ -374,13 +381,13 @@
 {/if}
 
 <style>
-  h1 { color: var(--primary); }
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; margin: 16px 0 8px; }
+  h3 { margin: 16px 0 8px; }
   .card { margin-bottom: 16px; }
-  .preview-trip { border: 1px solid var(--outline); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .preview-trip { border: 1px solid var(--outline); border-radius: var(--radius-input); padding: 12px; margin-bottom: 12px; }
+  .cat-field { width: 280px; }
+  .download-row { margin-bottom: 12px; }
   .orphan-row { opacity: 0.6; }
   .cat-row { align-items: flex-end; margin: 8px 0; }
   .derived { padding-bottom: 8px; }
-  .totals { font-size: 14px; margin: 12px 0; }
+  .totals { margin: 12px 0; }
 </style>
