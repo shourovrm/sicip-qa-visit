@@ -105,6 +105,7 @@ fun SicipTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () 
         MaterialTheme(
             colorScheme = if (dark) DarkScheme else LightScheme,
             typography = SicipTypography,
+            shapes = SicipShapes,
             content = content,
         )
     }
