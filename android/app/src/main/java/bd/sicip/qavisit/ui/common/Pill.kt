@@ -3,7 +3,7 @@ package bd.sicip.qavisit.ui.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +20,7 @@ fun StatusPill(text: String, colors: StatusPair, modifier: Modifier = Modifier) 
         maxLines = 1,
         softWrap = false,
         modifier = modifier
-            .background(colors.bg, RoundedCornerShape(99))
+            .background(colors.bg, CircleShape)
             .padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }

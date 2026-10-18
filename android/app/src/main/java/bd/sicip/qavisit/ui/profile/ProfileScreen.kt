@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -23,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -155,15 +156,15 @@ fun ProfileScreen(
                 onClick = { showLogoutConfirm = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("Log out") }
+            ) { Text("Sign out") }
         }
     }
 
     if (showLogoutConfirm) {
         AlertDialog(
             onDismissRequest = { showLogoutConfirm = false },
-            title = { Text("Log out?") },
-            text = { Text("You'll need to log in again to keep using the app.") },
+            title = { Text("Sign out?") },
+            text = { Text("You will need to sign in again to use the app.") },
             confirmButton = {
                 Button(
                     onClick = { scope.launch { sessionStore.clear() } }, // MainActivity's session collector flips to LoginScreen
@@ -171,7 +172,7 @@ fun ProfileScreen(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
-                ) { Text("Log out") }
+                ) { Text("Sign out") }
             },
             dismissButton = { TextButton(onClick = { showLogoutConfirm = false }) { Text("Cancel") } },
         )
@@ -180,7 +181,7 @@ fun ProfileScreen(
 
 @Composable
 private fun ProfileHeaderCard(officer: Officer?, sessionEmail: String?) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 // weighted + ellipsized so a long officer name can never squeeze the pill offscreen.
@@ -192,7 +193,7 @@ private fun ProfileHeaderCard(officer: Officer?, sessionEmail: String?) {
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 if (officer?.role == "admin") {
-                    StatusPill("ADMIN", LocalStatusColors.current.onVisit)
+                    StatusPill("Admin", LocalStatusColors.current.onVisit)
                 }
             }
             Text(
@@ -215,7 +216,7 @@ private fun StatsRow(stats: MyStats) {
 
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = modifier) {
+    Card(shape = MaterialTheme.shapes.large, modifier = modifier) {
         Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.titleLarge)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -225,7 +226,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 
 @Composable
 private fun ThemeCard(mode: ThemeMode, onPick: (ThemeMode) -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -265,17 +266,17 @@ private fun RewriteModelCard(prefs: RewriteModelPrefs) {
     // a fresh fetch wins; otherwise fall back to whatever this device last cached successfully.
     val shown = fetched ?: cachedJson?.let { json -> runCatching { parseModelsResponse(json) }.getOrNull() }
 
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Writing helper", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Used by Improve wording in reports. All options are free; they share one daily limit.",
+                "Used by Improve wording in reports. All models share one daily limit.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (shown == null) {
                 Text(
-                    "Model list unavailable offline",
+                    "Model list needs a connection.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -314,7 +315,7 @@ private fun ChangePasswordCard(sessionStore: SessionStore, client: SupabaseClien
     var message by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
 
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -357,7 +358,7 @@ private fun ChangePasswordCard(sessionStore: SessionStore, client: SupabaseClien
                                 val trimmedNew = newPassword.trim()
                                 val trimmedConfirm = confirmPassword.trim()
                                 if (!passwordFormValid(trimmedNew, trimmedConfirm)) {
-                                    throw IllegalArgumentException("Password must be at least 8 characters and match")
+                                    throw IllegalArgumentException("Password must be at least 8 characters and match.")
                                 }
                                 val session = sessionStore.ensureFresh(client) ?: throw IOException("offline")
                                 client.changePassword(session.accessToken, trimmedNew)
@@ -378,7 +379,7 @@ private fun ChangePasswordCard(sessionStore: SessionStore, client: SupabaseClien
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary,
                     ),
-                    shape = RoundedCornerShape(99),
+                    shape = CircleShape,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
                     if (loading) {
@@ -394,29 +395,24 @@ private fun ChangePasswordCard(sessionStore: SessionStore, client: SupabaseClien
 
 @Composable
 private fun VisitScoresRow(onOpen: () -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
         ) {
             Text("Visit scores sheet", style = MaterialTheme.typography.titleMedium)
-            Text("Open ↗", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+            Text("Open", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
 @Composable
 private fun SyncCard(lastSyncAt: String?, lastError: String?, onSyncNow: () -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(syncChipText(lastSyncAt, lastError), style = MaterialTheme.typography.bodyMedium)
-            Button(
+            FilledTonalButton(
                 onClick = onSyncNow,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                ),
-                shape = RoundedCornerShape(99),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text("Sync now") }
         }
@@ -425,7 +421,7 @@ private fun SyncCard(lastSyncAt: String?, lastError: String?, onSyncNow: () -> U
 
 @Composable
 private fun AboutCard(onOpen: (String) -> Unit) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -438,7 +434,7 @@ private fun AboutCard(onOpen: (String) -> Unit) {
                 }
             }
             Text(
-                "Visit management for SICIP QA field officers — schedule visits, run tours, " +
+                "Visit management for SICIP QA field officers: schedule visits, run tours, " +
                     "log travel, auto-score performance, generate TA/DA bills. Offline-first.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -481,10 +477,10 @@ fun passwordFormValid(newPassword: String, confirmPassword: String): Boolean =
     newPassword.length >= 8 && newPassword == confirmPassword
 
 fun passwordErrorMessage(t: Throwable): String = when {
-    t is IllegalArgumentException -> t.message ?: "Invalid password"
+    t is IllegalArgumentException -> t.message ?: "Password must be at least 8 characters and match."
     t is SupabaseException && t.code == 422 -> supabaseErrorMessage(t.body)
-    t is IOException -> "No connection — try again"
-    else -> "Something went wrong — try again"
+    t is IOException -> "No connection. Try again."
+    else -> "Something went wrong. Try again."
 }
 
 // gotrue error bodies are json ({"msg"/"message"/"error_description"/"error": "..."}); fall

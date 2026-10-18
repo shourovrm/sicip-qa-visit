@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -141,13 +140,13 @@ private fun teamUiState(
 
 @Composable
 private fun TeamStatusCard(row: TeamRow) {
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             // weighted + ellipsized so a long officer name can never squeeze the pill's
-            // reserved width -- an unweighted Column here is what let "IN OFFICE" get pushed
+            // reserved width -- an unweighted Column here is what let "In office" get pushed
             // into a sliver of space and wrap to three lines.
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
@@ -161,8 +160,8 @@ private fun TeamStatusCard(row: TeamRow) {
                 }
             }
             val (label, colors) = when (row.status) {
-                is TeamStatus.OnVisit -> "ON TOUR" to LocalStatusColors.current.onVisit
-                TeamStatus.InOffice -> "IN OFFICE" to LocalStatusColors.current.office
+                is TeamStatus.OnVisit -> "On tour" to LocalStatusColors.current.onVisit
+                TeamStatus.InOffice -> "In office" to LocalStatusColors.current.office
             }
             StatusPill(label, colors)
         }
@@ -172,7 +171,7 @@ private fun TeamStatusCard(row: TeamRow) {
 @Composable
 private fun RankRowCard(row: RankRow, isMe: Boolean) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (isMe) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
         ),

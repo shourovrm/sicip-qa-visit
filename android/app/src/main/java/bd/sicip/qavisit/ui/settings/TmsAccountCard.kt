@@ -1,4 +1,4 @@
-// Profile card: log in to / out of the officer's TMS account (data/tms/TmsAuth.kt).
+// Profile card: sign in to / out of the officer's TMS account (data/tms/TmsAuth.kt).
 package bd.sicip.qavisit.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -6,16 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +46,7 @@ import java.util.Locale
 fun TmsAccountCard() {
     val auth = TmsServices.get(LocalContext.current).auth
     val state by auth.state.collectAsState()
-    Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("TMS account", style = MaterialTheme.typography.titleMedium)
             when (val current = state) {
@@ -137,7 +133,7 @@ private fun LoginForm(auth: TmsAuth) {
         modifier = Modifier.fillMaxWidth(),
     )
     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-    Button(
+    FilledTonalButton(
         onClick = {
             loading = true
             error = null
@@ -150,17 +146,8 @@ private fun LoginForm(auth: TmsAuth) {
             }
         },
         enabled = !loading && username.isNotBlank() && password.isNotEmpty(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.tertiary,
-            contentColor = MaterialTheme.colorScheme.onTertiary,
-        ),
-        shape = RoundedCornerShape(99),
         modifier = Modifier.fillMaxWidth().height(48.dp),
     ) {
-        if (loading) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.onTertiary, strokeWidth = 2.dp)
-        } else {
-            Text("Log in")
-        }
+        Text(if (loading) "Signing in…" else "Sign in to TMS")
     }
 }

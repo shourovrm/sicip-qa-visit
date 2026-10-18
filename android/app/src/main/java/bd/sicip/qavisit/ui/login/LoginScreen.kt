@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -104,7 +103,7 @@ fun LoginScreen(
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_fg),
                     contentDescription = null,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -124,7 +123,7 @@ fun LoginScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -187,7 +186,7 @@ fun LoginScreen(
                             containerColor = MaterialTheme.colorScheme.tertiary,
                             contentColor = MaterialTheme.colorScheme.onTertiary,
                         ),
-                        shape = RoundedCornerShape(99),
+                        shape = CircleShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
@@ -199,7 +198,7 @@ fun LoginScreen(
                                 strokeWidth = 2.dp,
                             )
                         } else {
-                            Text("Log in")
+                            Text("Sign in")
                         }
                     }
                     TextButton(
@@ -211,7 +210,7 @@ fun LoginScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Forgot password?", color = MaterialTheme.colorScheme.primary)
+                        Text("Reset password", color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -224,7 +223,7 @@ fun LoginScreen(
             title = { Text("Reset password") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("We'll email a reset link to this address.")
+                    Text("A reset link is emailed to this address.")
                     OutlinedTextField(
                         value = recoverEmail,
                         onValueChange = { recoverEmail = it; recoverMessage = null },
@@ -300,12 +299,12 @@ private suspend fun syncOwnOfficer(client: SupabaseClient, accessToken: String, 
 // pure so it's unit-testable without touching compose/android.
 fun loginErrorMessage(t: Throwable): String = when {
     t is SupabaseException && t.code == 400 -> "Wrong email or password"
-    t is IOException -> "No connection — try again"
-    else -> "Something went wrong — try again"
+    t is IOException -> "No connection. Try again."
+    else -> "Something went wrong. Try again."
 }
 
 fun recoverErrorMessage(t: Throwable): String = when {
-    t is SupabaseException && t.code == 429 -> "Too many requests, try later"
-    t is IOException -> "No connection — try again"
-    else -> "Something went wrong — try again"
+    t is SupabaseException && t.code == 429 -> "Too many requests. Try again later."
+    t is IOException -> "No connection. Try again."
+    else -> "Something went wrong. Try again."
 }

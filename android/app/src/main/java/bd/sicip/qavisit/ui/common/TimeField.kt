@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 // 24h "HH:mm" or "HH:mm:ss" -> (hour 1-12, minute, isPM). unparsable -> midnight.
 fun to12h(time24: String): Triple<Int, Int, Boolean> {
@@ -116,7 +114,7 @@ private fun AmPmCell(label: String, active: Boolean, onClick: () -> Unit) {
             .height(16.dp)
             .then(
                 if (active) {
-                    Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(4.dp))
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall)
                 } else {
                     Modifier
                 },
@@ -127,7 +125,7 @@ private fun AmPmCell(label: String, active: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -161,11 +159,11 @@ fun TimeField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
         else -> MaterialTheme.colorScheme.outline
     }
 
-    // 6dp gaps + 8dp padding: total ~134dp so the clock icon survives LegForm's ~140dp
+    // 6dp gaps + 8dp padding: total ~136dp so the clock icon survives LegForm's ~140dp
     // dialog slot (10dp rhythm clipped it there)
     Row(
         modifier = modifier
-            .height(52.dp)
+            .height(56.dp)
             .border(1.dp, borderColor, OutlinedTextFieldDefaults.shape)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -208,7 +206,7 @@ fun TimeField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
                 }
             },
         )
-        Column(modifier = Modifier.width(26.dp)) {
+        Column(modifier = Modifier.width(24.dp)) {
             AmPmCell("AM", active = !isPM, onClick = { setAmPm(false) })
             AmPmCell("PM", active = isPM, onClick = { setAmPm(true) })
         }
