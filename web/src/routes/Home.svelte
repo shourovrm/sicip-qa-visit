@@ -172,6 +172,14 @@
     }
     saveErr = ''
   }
+  function scheduleNew() {
+    editing = {
+      id: null, institute: '', association: ASSOCIATIONS[0], district: DISTRICTS[0], dhaka_metro: null,
+      purpose: PURPOSES[0], ref_no: '', ref_date: '', start_date: todayIso, end_date: todayIso,
+      category: 'N/A', status: 'scheduled', remarks: '', trip_id: null, is_additional: false, visit_type: null,
+    }
+    saveErr = ''
+  }
   // same create-branch shape as Visits.svelte's startCreate/save (no auto category, status scheduled)
   async function saveVisit() {
     saveErr = ''
@@ -208,7 +216,10 @@
   <p class="muted text-sm month">This month: {monthVisits} visits · {monthPoints} pts</p>
 
   {#if !activeTrip}
-    <button class="btn btn-primary start-tour-btn" on:click={() => openStartTour()}>Start tour</button>
+    <div class="row tour-actions">
+      <button class="btn btn-primary" disabled={upcoming.length === 0} on:click={() => openStartTour()}>Start tour</button>
+      <button class="btn" on:click={scheduleNew}>Schedule visit</button>
+    </div>
   {/if}
 
   {#if activeTrip}
@@ -252,7 +263,7 @@
 
   <h2 class="eyebrow section">Upcoming visits</h2>
   {#if upcoming.length === 0}
-    <p class="muted">No upcoming visits. Schedule one on the Visits page.</p>
+    <p class="muted">No upcoming visits. Schedule one to start a tour.</p>
   {:else}
     {#each upcoming as v (v.id)}
       <div class="card upcoming-row">
@@ -312,7 +323,7 @@
   .notes { margin: 12px 0; }
   .note-row { margin: 0 0 4px; }
   .end-tour-btn { width: 100%; }
-  .start-tour-btn { margin-bottom: 16px; }
+  .tour-actions { gap: 8px; margin-bottom: 16px; }
   .section { margin: 16px 0 8px; }
   .upcoming-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .upcoming-actions { gap: 8px; }
