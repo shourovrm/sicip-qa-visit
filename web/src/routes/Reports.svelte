@@ -8,6 +8,7 @@
   import { officers } from '../lib/officers.js'
   import { templateFor, dbTypeFor, newReportData, computeProgress, percentDone } from '../lib/reporttemplate.js'
   import Dropdown from '../components/Dropdown.svelte'
+  import Pill from '../components/Pill.svelte'
   import ReportEditor from '../components/report/ReportEditor.svelte'
   import TmsLinkPicker from '../components/report/TmsLinkPicker.svelte'
   import { tmsSession } from '../lib/tmsstore.js'
@@ -193,20 +194,20 @@
   <div class="list-head">
     <div>
       <h1>Reports</h1>
-      <p class="muted sub">Surprise and QA visit reports</p>
+      <p class="muted text-sm sub">Surprise and QA visit reports</p>
     </div>
     <div class="list-tools">
       <div class="seg">
         <button class:active={tab === 'draft'} on:click={() => (tab = 'draft')}>Drafts ({reports.filter((r) => r.status === 'draft').length})</button>
         <button class:active={tab === 'submitted'} on:click={() => (tab = 'submitted')}>Submitted ({reports.filter((r) => r.status === 'submitted').length})</button>
       </div>
-      <input type="text" class="search" placeholder="Search institute, partner, officer…" bind:value={search} aria-label="Search reports" />
+      <input type="text" class="w-search" placeholder="Search reports" bind:value={search} aria-label="Search reports" />
       {#if $isAdmin}
         <div class="officer-filter">
           <Dropdown id="officer-filter" value={officerFilter} options={[['', 'My reports'], ...$officers.map((o) => [o.id, o.name])]} on:change={onOfficerFilterChange} />
         </div>
       {/if}
-      {#if !officerFilter}<button class="btn btn-primary" on:click={openNew}>＋ New report</button>{/if}
+      {#if !officerFilter}<button class="btn btn-primary" on:click={openNew}>New report</button>{/if}
     </div>
   </div>
 
@@ -222,15 +223,15 @@
         {#each filtered as r (r.id)}
           {@const percent = percentFor(r)}
           <tr class="clickable" on:click={() => open(r)}>
-            <td><b>{instituteFor(r)}</b>{#if visitOf(r)?.district}<div class="muted small">{visitOf(r).district}</div>{/if}</td>
+            <td><b>{instituteFor(r)}</b>{#if visitOf(r)?.district}<div class="muted text-sm">{visitOf(r).district}</div>{/if}</td>
             <td>{partnerFor(r)}</td>
             <td>{typeLabel(r.type)}</td>
             <td>{formatDate(visitDateFor(r))}</td>
             <td>{officerNameFor(r) || '—'}</td>
             <td><span class="bar"><span style="width:{percent}%"></span></span> {percent}%</td>
-            <td>{#if isLinked(r.data?.tms)}<span class="linked">Linked</span>{:else if r.status === 'draft'}<button type="button" class="btn-link" on:click|stopPropagation={() => open(r)}>Link</button>{:else}—{/if}</td>
+            <td>{#if isLinked(r.data?.tms)}<Pill tone="visit">Linked</Pill>{:else if r.status === 'draft'}<button type="button" class="btn-link" on:click|stopPropagation={() => open(r)}>Link</button>{:else}—{/if}</td>
             <td>{formatSaved(r.updated_at)}</td>
-            <td><button class="btn open" on:click|stopPropagation={() => open(r)}>Open</button></td>
+            <td><button class="btn" on:click|stopPropagation={() => open(r)}>Open</button></td>
           </tr>
         {/each}
       </tbody>
@@ -241,14 +242,14 @@
     <!-- svelte-ignore a11y-click-events-have-key-events -->
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div class="modal-backdrop" on:click|self={() => (showNew = false)}>
-      <form class="card modal" on:submit|preventDefault={startNewReport}>
-        <h2>New report</h2>
+      <form class="modal" on:submit|preventDefault={startNewReport}>
+        <h2 class="modal-title">New report</h2>
         <div class="field">
           <label for="rvisit">Visit</label>
           <Dropdown id="rvisit" bind:value={newVisitId} placeholder="Select a visit"
             options={myVisits.map((v) => [v.id, `${v.institute} — ${v.start_date}`])} />
           {#if myVisits.length === 0}
-            <p class="hint">No matching visits. Only Monitoring Visit visits get a report.</p>
+            <p class="hint">Only Monitoring Visit visits get a report. None found yet.</p>
           {/if}
         </div>
         {#if newVisit}
@@ -256,12 +257,12 @@
             <label for="rtype">Report</label>
             {#if newCandidates.length === 1}
               <!-- decided already by the visit's own monitoring type -- nothing to pick -->
-              <div class="opt on"><span class="radio" /><div><b>{templateFor(newCandidates[0]).short}</b><small>{templateFor(newCandidates[0]).sections.length} sections · set by the visit's monitoring type</small></div></div>
+              <div class="opt on"><span class="radio" /><div><b>{templateFor(newCandidates[0]).short}</b><small class="text-sm">{templateFor(newCandidates[0]).sections.length} sections · set by the visit's monitoring type</small></div></div>
             {:else}
               <!-- old visit, created before the monitoring-type split -- offer both -->
               {#each newCandidates as id}
                 <button type="button" class="opt" class:on={newType === id} on:click={() => (newType = id)}>
-                  <span class="radio" /><div><b>{templateFor(id).short}</b><small>{templateFor(id).sections.length} sections</small></div>
+                  <span class="radio" /><div><b>{templateFor(id).short}</b><small class="text-sm">{templateFor(id).sections.length} sections</small></div>
                 </button>
               {/each}
             {/if}
@@ -271,20 +272,20 @@
           <div class="field">
             <label for="tms-partner">TMS institute</label>
             {#if !$tmsSession}
-              <p class="hint">Signed out of TMS: the report starts without TMS data. Sign in on Profile to link it.</p>
+              <p class="hint">Not signed in to TMS. Sign in on Profile to link TMS data.</p>
             {:else if skipTms}
               <p class="hint">Not linked. <button type="button" class="btn-link" on:click={() => (skipTms = false)}>Link to TMS</button></p>
             {:else}
               {#key newVisitId}
                 <TmsLinkPicker association={newVisit.association ?? ''} instituteText={newVisit.institute ?? ''} on:pick={(e) => (newLink = e.detail)} />
               {/key}
-              <p class="hint">{newType === 'surprise' ? 'Courses running on the visit date fill section A.' : 'Links the report for TMS figures.'}
+              <p class="hint">{newType === 'surprise' ? 'Courses running on the visit date fill section A.' : 'Links the report to TMS figures.'}
                 <button type="button" class="btn-link" on:click={() => (skipTms = true)}>Skip</button></p>
             {/if}
           </div>
         {/if}
         <div class="row">
-          <button type="submit" class="btn btn-primary" disabled={!newVisitId || !newType || starting}>{starting ? 'Starting…' : 'Start'}</button>
+          <button type="submit" class="btn btn-primary" disabled={!newVisitId || !newType || starting}>{starting ? 'Creating…' : 'Create report'}</button>
           <button type="button" class="btn" on:click={() => (showNew = false)}>Cancel</button>
         </div>
       </form>
@@ -293,32 +294,18 @@
 {/if}
 
 <style>
-  .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-  h1 { color: var(--primary); }
   .list-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 4px 0 16px; }
   .list-head h1 { margin: 0; }
-  .sub { margin: 2px 0 0; }
+  .sub { margin: 0; }
   .list-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .search { width: 300px; }
   .officer-filter { width: 220px; }
   .list { padding: 0; }
-  .list td { vertical-align: middle; padding: 12px 14px; }
-  .list th { padding: 12px 14px; }
+  .list td { vertical-align: middle; }
   .clickable { cursor: pointer; }
   .clickable:hover { background: var(--canvas); }
-  .small { font-size: 13px; }
-  .bar { display: inline-block; width: 110px; height: 6px; border-radius: 3px; background: var(--outline); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+  .bar { display: inline-block; width: 110px; height: 8px; border-radius: var(--radius-pill); background: var(--outline); overflow: hidden; vertical-align: middle; margin-right: 8px; }
   .bar span { display: block; height: 100%; background: var(--tone-yes-fg); }
-  .linked { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--primary-container); color: var(--on-primary-container); font-weight: 700; font-size: 13px; }
-  .open { padding: 4px 12px; border-radius: 8px; background: var(--surface); border-color: var(--outline); font-weight: 600; }
-  .seg { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-pill); padding: 3px; }
-  .seg button { border: none; background: none; padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 700; color: var(--muted); }
-  .seg button.active { background: var(--primary); color: var(--on-primary); }
-  .seg button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { width: 560px; max-width: calc(100vw - 32px); }
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: 1px solid var(--outline); border-radius: var(--radius-card); background: var(--surface); cursor: default; font: inherit; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border: 1px solid var(--outline); border-radius: var(--radius-input); background: var(--surface); cursor: default; font: inherit; }
   button.opt { cursor: pointer; }
   .opt.on { border-color: var(--primary); background: var(--primary-container); }
   .opt .radio { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--outline); }
