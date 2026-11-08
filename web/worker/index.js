@@ -1,6 +1,7 @@
 // index -- router. every request either hits /api/*, or falls through to static assets.
 import { handleRewrite } from './rewrite.js'
 import { MODELS, DEFAULT_MODEL_KEY } from './models.js'
+import { handleApk } from './apk.js'
 
 const ALLOWED_ORIGINS = new Set([
   'https://sicip-qa-visit.shourovrm.workers.dev',
@@ -58,6 +59,8 @@ export default {
       response = await handleRewrite(request, env)
     } else if (url.pathname === '/api/models') {
       response = handleModels(request)
+    } else if (url.pathname.startsWith('/api/apk/')) {
+      response = await handleApk(request)
     } else {
       response = new Response(JSON.stringify({ error: 'not_found' }), {
         status: 404,
