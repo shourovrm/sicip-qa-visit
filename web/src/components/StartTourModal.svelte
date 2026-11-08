@@ -1,4 +1,5 @@
-<!-- start-tour dialog: mirrors android StartTrip.kt -- pick start date+time, optionally attach
+<!-- start-tour dialog: mirrors android StartTrip.kt -- pick start date+time (date defaults to the
+     checked visit's start date), optionally attach
      scheduled visits (or create one inline via VisitModal -- reuses the same nested-render trick
      StartTrip.kt uses with VisitForm so `selected` survives the round trip), optionally inform a
      colleague. Owns persistence itself (createTrip + attach), same as Home.svelte's own
@@ -7,6 +8,7 @@
   import { createEventDispatcher } from 'svelte'
   import { createTrip, createVisit, updateVisit } from '../lib/db.js'
   import { DISTRICTS, ASSOCIATIONS, PURPOSES } from '../lib/seeds.js'
+  import { suggestedStartDate } from '../lib/tourstart.js'
   import Dropdown from '../components/Dropdown.svelte'
   import VisitModal from '../components/VisitModal.svelte'
 
@@ -19,9 +21,11 @@
 
   const pad = (n) => String(n).padStart(2, '0')
   const now = new Date()
-  let startDate = now.toISOString().slice(0, 10)
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
   let startTime = `${pad(now.getHours())}:${pad(now.getMinutes())}:00`
   let selected = new Set(preselectedVisitId ? [preselectedVisitId] : [])
+  // date follows the checked visits until the officer picks one by hand
+  let pickedDate = null
   let informedOfficerId = null
   let extraVisits = [] // visits created via "+ New visit" this session (candidates prop is read-only)
   let newVisitDraft = null
@@ -30,6 +34,7 @@
   $: allVisits = [...visits, ...extraVisits]
   $: candidates = allVisits.filter((v) => v.officer_id === officerId && v.status === 'scheduled' && !v.trip_id)
   $: colleagues = officers.filter((o) => o.id !== officerId)
+  $: startDate = pickedDate ?? suggestedStartDate(candidates.filter((v) => selected.has(v.id)).map((v) => v.start_date), today)
 
   function toggle(id) {
     if (selected.has(id)) selected.delete(id)
@@ -98,7 +103,7 @@
     <form class="card modal" on:submit|preventDefault={start}>
       <h2 class="modal-title">Start tour</h2>
       <div class="row">
-        <div class="field"><label for="st-d">Start date</label><input id="st-d" type="date" bind:value={startDate} required /></div>
+        <div class="field"><label for="st-d">Start date</label><input id="st-d" type="date" value={startDate} on:input={(e) => (pickedDate = e.currentTarget.value)} required /></div>
         <div class="field"><label for="st-t">Start time</label><input id="st-t" type="time" bind:value={startTime} required /></div>
       </div>
 

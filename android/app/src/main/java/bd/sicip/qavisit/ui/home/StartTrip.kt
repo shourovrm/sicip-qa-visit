@@ -1,4 +1,4 @@
-// start a tour: pick a start date+time, optionally attach scheduled visits (or create one
+// start a tour: pick a start date+time (date defaults to the checked visit's start date), optionally attach scheduled visits (or create one
 // inline via VisitForm -- it auto-appears checked), optionally inform a colleague. No travel
 // form here -- travel is logged/edited mid-tour (TravelsSheet) or in bill prep (BillScreen).
 // Creates Trip(active).
@@ -36,12 +36,14 @@ import bd.sicip.qavisit.data.db.Trip
 import bd.sicip.qavisit.data.db.Visit
 import bd.sicip.qavisit.data.reminder.cancelTodaysReminder
 import bd.sicip.qavisit.data.sync.SyncNow
+import bd.sicip.qavisit.domain.suggestedStartDate
 import bd.sicip.qavisit.ui.common.PickerDropdown
 import bd.sicip.qavisit.ui.common.TimeField
 import bd.sicip.qavisit.ui.common.showDatePicker
 import bd.sicip.qavisit.ui.visits.VisitForm
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.util.UUID
 
@@ -57,7 +59,10 @@ fun StartTrip(officerId: String, db: AppDb, preselectedVisitId: String? = null, 
     val selected = remember { mutableStateOf(setOf<String>()) }
     var informedOfficerId by remember { mutableStateOf<String?>(null) }
     var showNewVisit by remember { mutableStateOf(false) }
-    var startDate by remember { mutableStateOf(Instant.now().toString().take(10)) }
+    // date follows the checked visits until the officer picks one by hand
+    var pickedDate by remember { mutableStateOf<String?>(null) }
+    val checkedStarts = candidates.filter { it.id in selected.value }.map { it.startDate }
+    val startDate = pickedDate ?: suggestedStartDate(checkedStarts, LocalDate.now().toString())
     var startTime by remember { mutableStateOf(String.format("%02d:%02d:00", LocalTime.now().hour, LocalTime.now().minute)) }
 
     LaunchedEffect(officerId) {
@@ -101,7 +106,7 @@ fun StartTrip(officerId: String, db: AppDb, preselectedVisitId: String? = null, 
 
         Text("Start", style = MaterialTheme.typography.labelSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { showDatePicker(context, startDate) { startDate = it } }, modifier = Modifier.height(48.dp)) {
+            OutlinedButton(onClick = { showDatePicker(context, startDate) { pickedDate = it } }, modifier = Modifier.height(48.dp)) {
                 Text(startDate)
             }
             TimeField(value = startTime, onChange = { startTime = it })

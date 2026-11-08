@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import bd.sicip.qavisit.data.db.TravelLeg
 import bd.sicip.qavisit.data.db.Trip
 import bd.sicip.qavisit.data.db.Visit
 import bd.sicip.qavisit.domain.dayNumber
+import bd.sicip.qavisit.domain.startedLabel
 import bd.sicip.qavisit.ui.common.StatusPill
 import bd.sicip.qavisit.ui.theme.LocalStatusColors
 import kotlinx.coroutines.launch
@@ -65,6 +68,7 @@ fun TripScreen(
     var activities by remember { mutableStateOf<List<Activity>>(emptyList()) }
     var showFinish by remember { mutableStateOf(initialAction == "finish") }
     var showTravels by remember { mutableStateOf(false) }
+    var showEditStart by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
 
     suspend fun reload() {
@@ -84,6 +88,12 @@ fun TripScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         item { Text("Tour · Day ${dayNumber(currentTrip.startedAt)}", style = MaterialTheme.typography.titleLarge) }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Started ${startedLabel(currentTrip.startedAt)}", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { showEditStart = true }) { Text("Edit") }
+            }
+        }
 
         item { SectionLabel("Visits") }
         items(visits) { visit ->
@@ -160,6 +170,19 @@ fun TripScreen(
             db = db,
             onDismiss = { showFinish = false },
             onFinished = onDone,
+        )
+    }
+
+    if (showEditStart) {
+        EditTripStartDialog(
+            trip = currentTrip,
+            visits = visits,
+            db = db,
+            onDismiss = { showEditStart = false },
+            onSaved = {
+                showEditStart = false
+                scope.launch { reload() }
+            },
         )
     }
 

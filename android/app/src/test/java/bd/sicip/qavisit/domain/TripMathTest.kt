@@ -7,6 +7,28 @@ import java.time.Instant
 
 class TripMathTest {
 
+    // ---- suggestedStartDate ----
+    @Test fun suggestedStartDate_past_visit_uses_visit_start() {
+        assertEquals("2026-10-27", suggestedStartDate(listOf("2026-10-27"), "2026-11-08"))
+    }
+
+    @Test fun suggestedStartDate_picks_earliest_visit() {
+        assertEquals("2026-10-20", suggestedStartDate(listOf("2026-10-27", "2026-10-20"), "2026-11-08"))
+    }
+
+    @Test fun suggestedStartDate_future_visit_uses_today() {
+        assertEquals("2026-11-08", suggestedStartDate(listOf("2026-11-10"), "2026-11-08"))
+    }
+
+    @Test fun suggestedStartDate_no_visit_uses_today() {
+        assertEquals("2026-11-08", suggestedStartDate(emptyList(), "2026-11-08"))
+    }
+
+    // ---- startedLabel ----
+    @Test fun startedLabel_keeps_wall_clock() {
+        assertEquals("Sun 8 Nov, 2:38 PM", startedLabel("2026-11-08T14:38:00Z"))
+    }
+
     // ---- dayNumber ----
     @Test fun dayNumber_same_day_is_one() {
         val startedAt = "2026-07-10T03:00:00Z"

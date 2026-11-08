@@ -4,6 +4,7 @@ package bd.sicip.qavisit.domain
 
 import java.time.Instant
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -13,6 +14,21 @@ fun dayNumber(startedAt: String, now: Instant = Instant.now()): Int {
     val today = now.atZone(ZoneOffset.UTC).toLocalDate()
     return (ChronoUnit.DAYS.between(startDay, today) + 1).toInt().coerceAtLeast(1)
 }
+
+// default tour start date = earliest attached visit's start date, capped at today (a tour can't
+// start in the future). officers often tap Start days after the visit began, so today is wrong
+// for a past visit. dates are plain "yyyy-MM-dd", so string min/compare is chronological.
+fun suggestedStartDate(visitStartDates: List<String>, today: String): String {
+    val earliest = visitStartDates.minOrNull() ?: return today
+    return if (earliest < today) earliest else today
+}
+
+private val STARTED_FMT = DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", Locale.US)
+
+// "Sun 8 Nov, 2:38 PM" for the tour screen. startedAt is local wall time with a fake Z, so it
+// is read as UTC to get the wall clock back unchanged.
+fun startedLabel(startedAt: String): String =
+    Instant.parse(startedAt).atZone(ZoneOffset.UTC).format(STARTED_FMT)
 
 // primary visit on a trip = first non-additional one; if every visit is (somehow) marked
 // additional, fall back to the first one so a trip is never left without a "primary".

@@ -13,6 +13,8 @@
   import Pill from '../components/Pill.svelte'
   import StartTourModal from '../components/StartTourModal.svelte'
   import EndTourModal from '../components/EndTourModal.svelte'
+  import EditTourStartModal from '../components/EditTourStartModal.svelte'
+  import { startedLabel } from '../lib/tourstart.js'
   // QA visit pack for the institute: document checklist + table templates (shared/visit-kit)
   import visitKitUrl from '../../../shared/visit-kit/SICIP-QA-visit-templates.zip?url'
 
@@ -31,6 +33,7 @@
   // start/end tour dialogs + this-trip activity notes
   let showStartTour = false, startPreselect = null
   let showEndTour = false
+  let showEditStart = false
   let activities = [], noteText = ''
 
   async function load() {
@@ -101,6 +104,10 @@
   async function onTourStarted() {
     showStartTour = false
     startPreselect = null
+    await load()
+  }
+  async function onStartEdited() {
+    showEditStart = false
     await load()
   }
   async function onTourFinished() {
@@ -226,7 +233,7 @@
     <div class="card active-trip">
       <div class="eyebrow">Active tour</div>
       <h2>{activeTripVisit?.institute ?? 'Tour without a visit'}</h2>
-      <p>Started {new Date(activeTrip.started_at).toLocaleString()} · {legs.length} travels</p>
+      <p>Started {startedLabel(activeTrip.started_at)} <button class="btn-link" on:click={() => (showEditStart = true)}>Edit</button> · {legs.length} travels</p>
       <div class="row active-actions">
         <button class="btn btn-secondary" on:click={() => newLeg(activeTrip.id)}>Add travel</button>
         <button class="btn btn-secondary" on:click={() => (showTravels = true)}>Travels <span class="badge text-xs">{legs.length}</span></button>
@@ -306,6 +313,9 @@
     on:cancel={() => (showStartTour = false)}
   />
 {/if}
+{#if showEditStart}
+  <EditTourStartModal trip={activeTrip} visits={ongoing} on:saved={onStartEdited} on:cancel={() => (showEditStart = false)} />
+{/if}
 {#if showEndTour}
   <EndTourModal trip={activeTrip} visits={ongoing} on:finished={onTourFinished} on:cancel={() => (showEndTour = false)} />
 {/if}
@@ -318,6 +328,8 @@
   .active-trip .eyebrow { color: inherit; opacity: 0.85; }
   .active-trip h2 { margin: 4px 0; }
   .active-trip p { margin: 0 0 12px; opacity: 0.85; }
+  /* global .btn-link is primary-coloured, which vanishes on this primary card */
+  .active-trip .btn-link { color: inherit; }
   .active-actions { gap: 8px; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .notes { margin: 12px 0; }
