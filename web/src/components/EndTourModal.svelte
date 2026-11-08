@@ -8,6 +8,7 @@
   import { updateVisit, updateTrip } from '../lib/db.js'
   import { POINTS, CATEGORY_LABELS, points } from '../lib/scoring.js'
   import Dropdown from '../components/Dropdown.svelte'
+  import { localToday } from '../lib/wallclock.js'
 
   export let trip
   export let visits = [] // this trip's attached visits (parent's "ongoing" list)
@@ -20,7 +21,7 @@
 
   const pad = (n) => String(n).padStart(2, '0')
   const now = new Date()
-  let endDate = now.toISOString().slice(0, 10)
+  let endDate = localToday(now)
   let endTime = `${pad(now.getHours())}:${pad(now.getMinutes())}:00`
   let category = '' // must be chosen -- no auto-category any more
   let err = ''
@@ -57,7 +58,7 @@
       <div class="field"><label for="et-d">End date</label><input id="et-d" type="date" bind:value={endDate} required /></div>
       <div class="field"><label for="et-t">End time</label><input id="et-t" type="time" bind:value={endTime} required /></div>
     </div>
-    {#if endBeforeStart}<p class="err">End must be after tour start</p>{/if}
+    {#if endBeforeStart}<p class="err">End can't be before the tour start.</p>{/if}
 
     {#if primary === null}
       <p class="muted">No visit attached. The tour ends without one.</p>

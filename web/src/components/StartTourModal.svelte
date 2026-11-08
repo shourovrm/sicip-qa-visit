@@ -9,6 +9,7 @@
   import { createTrip, createVisit, updateVisit } from '../lib/db.js'
   import { DISTRICTS, ASSOCIATIONS, PURPOSES } from '../lib/seeds.js'
   import { suggestedStartDate } from '../lib/tourstart.js'
+  import { localToday } from '../lib/wallclock.js'
   import Dropdown from '../components/Dropdown.svelte'
   import VisitModal from '../components/VisitModal.svelte'
 
@@ -21,7 +22,7 @@
 
   const pad = (n) => String(n).padStart(2, '0')
   const now = new Date()
-  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  const today = localToday(now)
   let startTime = `${pad(now.getHours())}:${pad(now.getMinutes())}:00`
   let selected = new Set(preselectedVisitId ? [preselectedVisitId] : [])
   // date follows the checked visits until the officer picks one by hand

@@ -3,6 +3,7 @@
 <script>
   import { onMount } from 'svelte'
   import { getAppMeta, setAppMeta, updateOfficer, listTrips, updateTrip } from '../lib/db.js'
+  import { wallClockNow } from '../lib/wallclock.js'
   import { isAdmin } from '../lib/auth.js'
   import { officers } from '../lib/officers.js'
   import Dropdown from '../components/Dropdown.svelte'
@@ -27,7 +28,7 @@
     if (!confirm(`End ${o.name}'s active tour now?`)) return
     officerErr = ''
     try {
-      const updated = await updateTrip(trip.id, { status: 'finished', finished_at: new Date().toISOString() })
+      const updated = await updateTrip(trip.id, { status: 'finished', finished_at: wallClockNow() })
       trips = trips.map((t) => (t.id === updated.id ? updated : t))
     } catch (e) {
       officerErr = e.message

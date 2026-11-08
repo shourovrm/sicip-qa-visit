@@ -153,8 +153,9 @@
         if (!trip || !tLegs.length) continue
         const start = tLegs.reduce((min, l) => { const k = `${l.dep_date}T${l.dep_time}`; return k < min ? k : min }, `${tLegs[0].dep_date}T${tLegs[0].dep_time}`)
         const end = tLegs.reduce((max, l) => { const k = `${l.arr_date}T${l.arr_time}`; return k > max ? k : max }, `${tLegs[0].arr_date}T${tLegs[0].arr_time}`)
-        const startedAt = `${start}:00Z`
-        const finishedAt = `${end}:00Z`
+        // leg times come back from postgres as HH:MM:SS, so only the Z is missing
+        const startedAt = `${start}Z`
+        const finishedAt = `${end}Z`
         if (sameInstant(trip.started_at, startedAt) && sameInstant(trip.finished_at, finishedAt)) continue
         const updated = await updateTrip(tripId, { started_at: startedAt, finished_at: finishedAt })
         trips = trips.map((t) => (t.id === updated.id ? updated : t))

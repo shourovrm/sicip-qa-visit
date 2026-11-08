@@ -30,6 +30,7 @@ import bd.sicip.qavisit.ui.common.PickerDropdown
 import bd.sicip.qavisit.ui.common.TimeField
 import bd.sicip.qavisit.ui.common.showDatePicker
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 // resolves the mode dropdown + free-text "Other" field into the value actually stored on the
@@ -68,10 +69,10 @@ fun splitTicketRemark(stored: String?): Pair<String, Boolean> {
 
 // mutable draft the form edits in place; caller reads it back on save.
 class LegDraft {
-    var depDate by mutableStateOf(Instant.now().toString().take(10))
+    var depDate by mutableStateOf(LocalDate.now().toString())
     var depTime by mutableStateOf("09:00:00")
     var depPlace by mutableStateOf("")
-    var arrDate by mutableStateOf(Instant.now().toString().take(10))
+    var arrDate by mutableStateOf(LocalDate.now().toString())
     var arrTime by mutableStateOf("09:00:00")
     var arrPlace by mutableStateOf("")
     var mode by mutableStateOf(TRANSPORT.keys.first())

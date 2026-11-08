@@ -37,6 +37,7 @@ import bd.sicip.qavisit.ui.common.TimeField
 import bd.sicip.qavisit.ui.common.showDatePicker
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 
 private val CATEGORIES = POINTS.keys.toList()
@@ -46,7 +47,7 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val primary = remember(visits) { primaryVisit(visits) { it.isAdditional } }
-    var endDate by remember { mutableStateOf(Instant.now().toString().take(10)) }
+    var endDate by remember { mutableStateOf(LocalDate.now().toString()) }
     var endTime by remember { mutableStateOf(String.format("%02d:%02d:00", LocalTime.now().hour, LocalTime.now().minute)) }
     val finishedAt = "${endDate}T${endTime}Z"
     val datesOk = finishedAt >= trip.startedAt // ISO strings, lexicographic compare == chronological
@@ -65,7 +66,7 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
                     TimeField(value = endTime, onChange = { endTime = it }, modifier = Modifier.widthIn(min = 136.dp))
                 }
                 if (!datesOk) {
-                    Text("End must be after the tour start.", color = MaterialTheme.colorScheme.error)
+                    Text("End can't be before the tour start.", color = MaterialTheme.colorScheme.error)
                 }
                 if (primary == null) {
                     Text("No visit attached. The tour ends without one.")
