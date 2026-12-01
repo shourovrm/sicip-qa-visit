@@ -5,7 +5,7 @@
   import { officer, isAdmin } from '../lib/auth.js'
   import { officers, officerName } from '../lib/officers.js'
   import { DISTRICTS, ASSOCIATIONS, PURPOSES } from '../lib/seeds.js'
-  import { CATEGORY_LABELS, points } from '../lib/scoring.js'
+  import { CATEGORY_LABELS, points, categoryWithDays } from '../lib/scoring.js'
   import Dropdown from '../components/Dropdown.svelte'
   import VisitModal from '../components/VisitModal.svelte'
 
@@ -48,7 +48,7 @@
     .filter((v) => matchesSearch(v, fSearch, scope === 'team' ? $officers : null))
 
   // summary line, deps on filtered directly (no wrapper fn) so svelte tracks it right
-  $: summaryPts = filtered.reduce((sum, v) => sum + points(v.category), 0)
+  $: summaryPts = filtered.reduce((sum, v) => sum + points(v.category, v.days), 0)
 
   function canEdit(v) {
     return v.officer_id === mine || $isAdmin
@@ -97,6 +97,7 @@
       // category only editable once the visit is done, matching android
       if (editing.status === 'done') {
         patch.category = editing.category
+        patch.days = editing.days
         patch.category_override = true
       }
       if (editing.id) {
@@ -197,7 +198,7 @@
           <td>{v.purpose}</td>
           <td>{v.start_date}</td>
           <td>{v.end_date}</td>
-          <td>{v.category}</td>
+          <td>{categoryWithDays(v.category, v.days)}</td>
           {#if scope === 'team'}<td>{$officers.find((o) => o.id === v.officer_id)?.name ?? ''}</td>{/if}
           <td>
             {#if canEdit(v)}

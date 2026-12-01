@@ -3,7 +3,7 @@
   import { listTrips, listVisits, listLegsForTrips, softDeleteTrip } from '../lib/db.js'
   import { officer, isAdmin } from '../lib/auth.js'
   import { officers } from '../lib/officers.js'
-  import { CATEGORY_LABELS, suggestedNights, suggestedFood } from '../lib/scoring.js'
+  import { CATEGORY_LABELS, suggestedNights, suggestedFood, scoredDays } from '../lib/scoring.js'
   import { institutesForTrip } from '../lib/billsnapshot.js'
   import Dropdown from '../components/Dropdown.svelte'
   import Pill from '../components/Pill.svelte'
@@ -78,8 +78,8 @@
         <div class="body">
           {#if pv}
             <div class="row-wrap cat-row">
-              <div class="muted">Category: {CATEGORY_LABELS[pv.category] ?? pv.category}</div>
-              <div class="muted derived">Nights: {suggestedNights(pv.category)} · Food days: {suggestedFood(pv.category)}</div>
+              <div class="muted">Category: {CATEGORY_LABELS[pv.category] ?? pv.category}{scoredDays(pv.category, pv.days) > 1 ? ` × ${pv.days} days` : ''}</div>
+              <div class="muted derived">Nights: {suggestedNights(pv.category)} · Food days: {suggestedFood(pv.category, pv.days)}</div>
             </div>
           {:else}
             <p class="muted">No primary visit attached.</p>

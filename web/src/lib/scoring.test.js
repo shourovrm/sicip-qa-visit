@@ -1,7 +1,7 @@
 // parity tests -- same cases/numbers as android ScoringTest.kt
 import { describe, it, expect } from 'vitest'
 import {
-  POINTS, CATEGORY_SPANS, CATEGORY_LABELS, points, suggestedNights, suggestedFood,
+  POINTS, CATEGORY_SPANS, CATEGORY_LABELS, points, suggestedNights, suggestedFood, categoryWithDays,
   totalPoints, rank, monthSummary,
   lastDayOfPreviousMonth,
 } from './scoring.js'
@@ -29,6 +29,31 @@ it('points table matches fixed scale', () => {
 it('points unknown category is zero', () => expect(points('bogus')).toBe(0))
 it('category labels cover exactly the points keys', () => {
   expect(Object.keys(CATEGORY_LABELS).sort()).toEqual(Object.keys(POINTS).sort())
+})
+
+describe('days: D / E count once per day, every other category ignores it', () => {
+  it('multiplies points for same-day categories only', () => {
+    expect(points('D', 3)).toBe(12)
+    expect(points('E', 2)).toBe(2)
+    expect(points('B', 3)).toBe(36) // stale count after a category change: ignored
+    expect(points('N/A', 5)).toBe(0)
+  })
+  it('multiplies food for same-day categories only', () => {
+    expect(suggestedFood('D', 3)).toBeCloseTo(1.5, 9)
+    expect(suggestedFood('E', 3)).toBeCloseTo(0, 9)
+    expect(suggestedFood('B', 3)).toBeCloseTo(2.5, 9)
+  })
+  it('feeds totals, rank and month', () => {
+    const visits = [{ officerId: 'o1', category: 'D', days: 3 }, { officerId: 'o1', category: 'E', days: 2 }]
+    expect(totalPoints(visits)).toBe(14)
+    expect(rank(visits)).toEqual([['o1', 14]])
+    expect(monthSummary([{ startDate: '2026-07-01', category: 'D', days: 3 }], '2026-07')).toEqual([1, 12])
+  })
+  it('categoryWithDays shows the count only when it scores', () => {
+    expect(categoryWithDays('D', 3)).toBe('D × 3 days')
+    expect(categoryWithDays('D', 1)).toBe('D')
+    expect(categoryWithDays('B', 3)).toBe('B')
+  })
 })
 
 it('totalPoints sums skipping deleted', () => {

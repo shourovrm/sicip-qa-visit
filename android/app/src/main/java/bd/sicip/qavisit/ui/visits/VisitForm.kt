@@ -50,6 +50,8 @@ import bd.sicip.qavisit.data.seed.DISTRICTS
 import bd.sicip.qavisit.data.seed.PURPOSES
 import bd.sicip.qavisit.domain.CATEGORY_LABELS
 import bd.sicip.qavisit.domain.POINTS
+import bd.sicip.qavisit.domain.isSameDayCategory
+import bd.sicip.qavisit.ui.common.DaysStepper
 import bd.sicip.qavisit.ui.common.PickerDropdown
 import bd.sicip.qavisit.ui.common.showDatePicker
 import kotlinx.coroutines.launch
@@ -95,6 +97,7 @@ fun VisitForm(
     var startDate by remember { mutableStateOf(initialStartDate ?: Instant.now().toString().take(10)) }
     var endDate by remember { mutableStateOf(initialStartDate ?: Instant.now().toString().take(10)) }
     var category by remember { mutableStateOf("N/A") }
+    var days by remember { mutableStateOf(1) }
     var remarks by remember { mutableStateOf("") }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // tour this delete would leave empty (dialog wording only -- recomputed on confirm)
@@ -125,6 +128,7 @@ fun VisitForm(
                 startDate = it.startDate
                 endDate = it.endDate
                 category = it.category
+                days = it.days
                 remarks = it.remarks ?: ""
             }
         }
@@ -272,6 +276,7 @@ fun VisitForm(
                 onSelect = { category = it },
                 displayLabel = { CATEGORY_LABELS[it] ?: it },
             )
+            if (isSameDayCategory(category)) DaysStepper(days, onChange = { days = it })
         }
 
         OutlinedTextField(
@@ -309,6 +314,7 @@ fun VisitForm(
                         startDate = startDate,
                         endDate = endDate,
                         category = category,
+                        days = days,
                         categoryOverride = existing?.categoryOverride ?: false,
                         remarks = remarks.ifBlank { null },
                     )
@@ -397,6 +403,7 @@ suspend fun saveVisit(
     startDate: String,
     endDate: String,
     category: String,
+    days: Int,
     categoryOverride: Boolean,
     remarks: String?,
 ) {
@@ -418,6 +425,7 @@ suspend fun saveVisit(
             startDate = startDate,
             endDate = endDate,
             category = category,
+            days = days,
             categoryOverride = categoryOverride,
             isAdditional = isAdditional,
             status = existing?.status ?: "scheduled",

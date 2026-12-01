@@ -5,9 +5,10 @@
 <script>
   import { createEventDispatcher } from 'svelte'
   import { DISTRICTS, ASSOCIATIONS, PURPOSES, VISIT_TYPES } from '../lib/seeds.js'
-  import { CATEGORY_LABELS } from '../lib/scoring.js'
+  import { CATEGORY_LABELS, isSameDayCategory } from '../lib/scoring.js'
   import { officers, officerName } from '../lib/officers.js'
   import Dropdown from './Dropdown.svelte'
+  import DaysStepper from './DaysStepper.svelte'
   import InstituteInput from './InstituteInput.svelte'
 
   export let editing
@@ -78,6 +79,9 @@
         <label for="cat">Category</label>
         <Dropdown id="cat" bind:value={editing.category} options={Object.entries(CATEGORY_LABELS)} />
       </div>
+      {#if isSameDayCategory(editing.category)}
+        <div class="field"><label for="days">Days</label><DaysStepper id="days" bind:value={editing.days} /></div>
+      {/if}
     {/if}
     <div class="field"><label for="rem">Remarks</label><textarea id="rem" bind:value={editing.remarks}></textarea></div>
     </fieldset>

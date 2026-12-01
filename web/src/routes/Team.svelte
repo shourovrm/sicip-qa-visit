@@ -33,7 +33,7 @@
   // earned during that month alone -- mirrors android TeamScreen/Rank.kt exactly.
   $: rankVisits = visits
     .filter((v) => period === 'overall' || v.start_date <= lastMonthCutoff)
-    .map((v) => ({ officerId: v.officer_id, category: v.category, deleted: v.deleted, done: v.status === 'done' }))
+    .map((v) => ({ officerId: v.officer_id, category: v.category, days: v.days, deleted: v.deleted, done: v.status === 'done' }))
   $: ranked = rank(rankVisits)
   // ascending: fewest points = #1, so zero-point officers land first already.
   $: rankedWithZeros = [

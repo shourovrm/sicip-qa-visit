@@ -17,7 +17,7 @@ data class RankRow(val officerId: String, val name: String, val points: Int, val
 fun rank(officers: List<RankOfficer>, visits: List<VisitScore>): List<RankRow> {
     val pointsByOfficer = visits.filter { !it.deleted && it.done }
         .groupBy { it.officerId }
-        .mapValues { (_, rows) -> rows.sumOf { points(it.category) } }
+        .mapValues { (_, rows) -> rows.sumOf { points(it.category, it.days) } }
 
     val sorted = officers
         .map { it to (pointsByOfficer[it.id] ?: 0) }

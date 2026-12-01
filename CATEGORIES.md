@@ -29,3 +29,8 @@ TA/DA nights/food are all keyed off the category code, not re-derived from raw d
 **Rules (officer picks the category by hand at End tour — no auto-derivation since v1.12; use these as the guide):** Dhaka-metro visits score `E`; non-metro Dhaka or any single-day visit scores `D`; a
 trip's primary visit carries the score, additional visits on the same trip score `N/A`; the
 ladder caps at `A***` (8D7N or more).
+
+**Several same-day days (v1.25.3):** a `D` or `E` visit that takes more than one day, with the
+officer back home each night, keeps its code and stores a day count (`visits.days`, default 1).
+Points and food-days count once per day: `D × 3 days` = 12 pts, 0 nights, 1.5 food-days;
+`E × 2 days` = 2 pts, no allowance. Every other category ignores the day count.

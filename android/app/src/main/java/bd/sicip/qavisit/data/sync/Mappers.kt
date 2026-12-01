@@ -81,6 +81,7 @@ fun Visit.toJson(): JsonObject = buildJsonObject {
     put("start_date", startDate)
     put("end_date", endDate)
     put("category", category)
+    put("days", days)
     put("category_override", categoryOverride)
     put("is_additional", isAdditional)
     put("status", status)
@@ -104,6 +105,7 @@ fun JsonObject.toVisit(): Visit = Visit(
     startDate = str("start_date"),
     endDate = str("end_date"),
     category = str("category"),
+    days = intNum("days", 1),
     categoryOverride = bool("category_override"),
     isAdditional = bool("is_additional"),
     status = str("status"),

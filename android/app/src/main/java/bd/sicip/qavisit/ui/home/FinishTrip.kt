@@ -30,8 +30,10 @@ import bd.sicip.qavisit.data.db.Visit
 import bd.sicip.qavisit.data.sync.SyncNow
 import bd.sicip.qavisit.domain.CATEGORY_LABELS
 import bd.sicip.qavisit.domain.POINTS
+import bd.sicip.qavisit.domain.isSameDayCategory
 import bd.sicip.qavisit.domain.points
 import bd.sicip.qavisit.domain.primaryVisit
+import bd.sicip.qavisit.ui.common.DaysStepper
 import bd.sicip.qavisit.ui.common.PickerDropdown
 import bd.sicip.qavisit.ui.common.TimeField
 import bd.sicip.qavisit.ui.common.showDatePicker
@@ -52,6 +54,7 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
     val finishedAt = "${endDate}T${endTime}Z"
     val datesOk = finishedAt >= trip.startedAt // ISO strings, lexicographic compare == chronological
     var category by remember { mutableStateOf<String?>(null) }
+    var days by remember { mutableStateOf(1) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -79,7 +82,10 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
                         onSelect = { category = it },
                         displayLabel = { CATEGORY_LABELS[it] ?: "Pick category" },
                     )
-                    category?.let { Text("Points: ${points(it)}") }
+                    category?.let { picked ->
+                        if (isSameDayCategory(picked)) DaysStepper(days, onChange = { days = it })
+                        Text("Points: ${points(picked, days)}")
+                    }
                 }
             }
         },
@@ -87,7 +93,7 @@ fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -
             Button(
                 onClick = {
                     scope.launch {
-                        finishTrip(db, trip, visits, primary, category ?: "N/A", true, finishedAt)
+                        finishTrip(db, trip, visits, primary, category ?: "N/A", days, true, finishedAt)
                         SyncNow.enqueue(context)
                         onFinished()
                     }
@@ -105,6 +111,7 @@ suspend fun finishTrip(
     visits: List<Visit>,
     primary: Visit?,
     primaryCategory: String,
+    primaryDays: Int,
     primaryCategoryOverride: Boolean,
     finishedAt: String,
 ) {
@@ -114,6 +121,7 @@ suspend fun finishTrip(
         db.visitDao().upsert(
             v.copy(
                 category = if (isPrimary) primaryCategory else v.category,
+                days = if (isPrimary) primaryDays else v.days,
                 categoryOverride = if (isPrimary) primaryCategoryOverride else v.categoryOverride,
                 status = "done",
                 updatedAt = now,

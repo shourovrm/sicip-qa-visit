@@ -75,6 +75,7 @@ import bd.sicip.qavisit.domain.amountInWords
 import bd.sicip.qavisit.domain.billTotals
 import bd.sicip.qavisit.domain.formatFare
 import bd.sicip.qavisit.domain.instituteTitle
+import bd.sicip.qavisit.domain.isSameDayCategory
 import bd.sicip.qavisit.domain.legDefaults
 import bd.sicip.qavisit.domain.primaryVisit
 import bd.sicip.qavisit.domain.purposeBand
@@ -92,6 +93,7 @@ import bd.sicip.qavisit.pdf.buildBillHtml
 import bd.sicip.qavisit.pdf.buildLocalBillHtml
 import bd.sicip.qavisit.pdf.purposeDate
 import bd.sicip.qavisit.pdf.renderBillPdf
+import bd.sicip.qavisit.ui.common.DaysStepper
 import bd.sicip.qavisit.ui.common.PickerDropdown
 import bd.sicip.qavisit.ui.common.TwoTabRow
 import bd.sicip.qavisit.ui.common.showDatePicker
@@ -452,6 +454,7 @@ private fun Bill.parseSnapshot(): BillSnapshot = renderableFromSnapshot(Json.par
 // rows are entered) reflects immediately in totals + the PDF.
 private class TripEdit(val candidate: TripCandidate) {
     var category by mutableStateOf(candidate.primary.category)
+    var days by mutableStateOf(candidate.primary.days)
     var legs by mutableStateOf(candidate.legs)
 
     // T5 #3: last-imposed trip.started_at/finished_at (not rendered -- plain var, no
@@ -461,7 +464,22 @@ private class TripEdit(val candidate: TripCandidate) {
     var finishedAt = candidate.trip.finishedAt
 
     val nights: Int get() = suggestedNights(category)
-    val foodDays: Double get() = suggestedFood(category)
+    val foodDays: Double get() = suggestedFood(category, days)
+}
+
+// writes the bill preview's category + days back to the tour's primary visit, so the Visits
+// tab and rank pick them up too.
+private suspend fun savePrimaryCategory(context: Context, db: AppDb, edit: TripEdit) {
+    db.visitDao().upsert(
+        edit.candidate.primary.copy(
+            category = edit.category,
+            days = edit.days,
+            categoryOverride = true,
+            updatedAt = Instant.now().toString(),
+            dirty = true,
+        ),
+    )
+    SyncNow.enqueue(context)
 }
 
 // T5 #3: travel legs are ground truth for when a tour actually happened once they exist --
@@ -668,22 +686,17 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
                 onSelect = { newCategory ->
                     if (newCategory != edit.category) {
                         edit.category = newCategory
-                        scope.launch {
-                            val now = Instant.now().toString()
-                            db.visitDao().upsert(
-                                edit.candidate.primary.copy(
-                                    category = newCategory,
-                                    categoryOverride = true,
-                                    updatedAt = now,
-                                    dirty = true,
-                                ),
-                            )
-                            SyncNow.enqueue(context)
-                        }
+                        scope.launch { savePrimaryCategory(context, db, edit) }
                     }
                 },
                 displayLabel = { CATEGORY_LABELS[it] ?: it },
             )
+            if (isSameDayCategory(edit.category)) {
+                DaysStepper(edit.days, onChange = { newDays ->
+                    edit.days = newDays
+                    scope.launch { savePrimaryCategory(context, db, edit) }
+                })
+            }
             Text(
                 "Nights: ${edit.nights} · Food days: ${numText(edit.foodDays)}",
                 style = MaterialTheme.typography.bodySmall,

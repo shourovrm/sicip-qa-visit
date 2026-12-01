@@ -47,11 +47,11 @@
 
   $: mine = $officer?.id
   $: mineVisits = visits.filter((v) => v.officer_id === mine)
-  $: myPoints = totalPoints(mineVisits.map((v) => ({ officerId: v.officer_id, category: v.category, deleted: v.deleted, done: v.status === 'done' })))
+  $: myPoints = totalPoints(mineVisits.map((v) => ({ officerId: v.officer_id, category: v.category, days: v.days, deleted: v.deleted, done: v.status === 'done' })))
 
   // same "zero-point officers get a last-place slot" trick as Team.svelte's rank tab. ascending:
   // fewest points = #1, so zero-point officers sort to the front already.
-  $: ranked = rank(visits.map((v) => ({ officerId: v.officer_id, category: v.category, deleted: v.deleted, done: v.status === 'done' })))
+  $: ranked = rank(visits.map((v) => ({ officerId: v.officer_id, category: v.category, days: v.days, deleted: v.deleted, done: v.status === 'done' })))
   $: rankedWithZeros = [
     ...ranked,
     ...$officers.filter((o) => !ranked.some(([id]) => id === o.id)).map((o) => [o.id, 0]),
@@ -62,7 +62,7 @@
 
   const yearMonth = new Date().toISOString().slice(0, 7)
   $: [monthVisits, monthPoints] = monthSummary(
-    mineVisits.map((v) => ({ startDate: v.start_date, category: v.category, deleted: v.deleted, done: v.status === 'done' })),
+    mineVisits.map((v) => ({ startDate: v.start_date, category: v.category, days: v.days, deleted: v.deleted, done: v.status === 'done' })),
     yearMonth,
   )
 

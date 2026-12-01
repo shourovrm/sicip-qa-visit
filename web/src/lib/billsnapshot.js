@@ -103,7 +103,7 @@ export function buildStoredTrips(tripIds, visits, legs) {
       tripId,
       purposeLine: purposeLineForTrip(tripId, visits),
       nights: suggestedNights(pv.category),
-      foodDays: suggestedFood(pv.category),
+      foodDays: suggestedFood(pv.category, pv.days),
       legs: tLegs.map((l) => ({
         dep_date: l.dep_date, dep_time: l.dep_time, dep_place: l.dep_place,
         arr_date: l.arr_date, arr_time: l.arr_time, arr_place: l.arr_place,

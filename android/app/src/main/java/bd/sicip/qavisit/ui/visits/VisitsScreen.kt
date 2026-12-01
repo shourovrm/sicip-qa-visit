@@ -55,6 +55,7 @@ import bd.sicip.qavisit.data.seed.PURPOSES
 import bd.sicip.qavisit.data.sync.SyncNow
 import bd.sicip.qavisit.domain.CATEGORY_LABELS
 import bd.sicip.qavisit.domain.POINTS
+import bd.sicip.qavisit.domain.categoryWithDays
 import bd.sicip.qavisit.domain.points
 import bd.sicip.qavisit.ui.common.FilterChipDropdown
 import bd.sicip.qavisit.ui.common.StatusPill
@@ -111,7 +112,7 @@ fun VisitsScreen(officerId: String, db: AppDb, onEditVisit: (String) -> Unit, on
     }
     val statusVisits = tabVisits.filter { it.status == if (scheduledTab) "scheduled" else "done" }
     val visits = filterVisits(statusVisits, filter)
-    val totalPts = visits.sumOf { points(it.category) }
+    val totalPts = visits.sumOf { points(it.category, it.days) }
     // both lists already come back start_date DESC from the dao -- groupBy keeps first-seen
     // order for its keys, so month headers land newest-first too, for free.
     val grouped = visits.groupBy { monthLabel(it.startDate) }
@@ -233,7 +234,7 @@ fun VisitsScreen(officerId: String, db: AppDb, onEditVisit: (String) -> Unit, on
                             visit = visit,
                             officerName = if (personal) null else nameById[visit.officerId],
                             onClick = { onEditVisit(visit.id) },
-                            pillLabel = visit.category,
+                            pillLabel = categoryWithDays(visit.category, visit.days),
                             pillColors = if (scored) LocalStatusColors.current.success else LocalStatusColors.current.office,
                         )
                     }

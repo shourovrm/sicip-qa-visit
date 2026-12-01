@@ -35,6 +35,33 @@ class ScoringTest {
         assertEquals(POINTS.keys, CATEGORY_LABELS.keys)
     }
 
+    // ---- days: D / E count once per day, every other category ignores it ----
+    @Test fun days_multiply_points_for_same_day_categories_only() {
+        assertEquals(12, points("D", 3))
+        assertEquals(2, points("E", 2))
+        assertEquals(36, points("B", 3)) // stale count after a category change: ignored
+        assertEquals(0, points("N/A", 5))
+    }
+
+    @Test fun days_multiply_food_for_same_day_categories_only() {
+        assertEquals(1.5, suggestedFood("D", 3), 1e-9)
+        assertEquals(0.0, suggestedFood("E", 3), 1e-9)
+        assertEquals(2.5, suggestedFood("B", 3), 1e-9)
+    }
+
+    @Test fun days_feed_totals_rank_and_month() {
+        val visits = listOf(VisitScore("o1", "D", days = 3), VisitScore("o1", "E", days = 2))
+        assertEquals(14, totalPoints(visits))
+        assertEquals(listOf("o1" to 14), rank(visits))
+        assertEquals(1 to 12, monthSummary(listOf(MonthVisit("2026-07-01", "D", days = 3)), "2026-07"))
+    }
+
+    @Test fun categoryWithDays_shows_count_only_when_it_scores() {
+        assertEquals("D × 3 days", categoryWithDays("D", 3))
+        assertEquals("D", categoryWithDays("D", 1))
+        assertEquals("B", categoryWithDays("B", 3))
+    }
+
     // ---- totalPoints: skip deleted ----
     @Test fun totalPoints_sums_skipping_deleted() {
         val visits = listOf(

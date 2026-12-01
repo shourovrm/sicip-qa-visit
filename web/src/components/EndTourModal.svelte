@@ -6,8 +6,9 @@
 <script>
   import { createEventDispatcher } from 'svelte'
   import { updateVisit, updateTrip } from '../lib/db.js'
-  import { POINTS, CATEGORY_LABELS, points } from '../lib/scoring.js'
+  import { POINTS, CATEGORY_LABELS, points, isSameDayCategory } from '../lib/scoring.js'
   import Dropdown from '../components/Dropdown.svelte'
+  import DaysStepper from '../components/DaysStepper.svelte'
   import { localToday } from '../lib/wallclock.js'
 
   export let trip
@@ -24,6 +25,7 @@
   let endDate = localToday(now)
   let endTime = `${pad(now.getHours())}:${pad(now.getMinutes())}:00`
   let category = '' // must be chosen -- no auto-category any more
+  let days = 1
   let err = ''
 
   $: finishedAt = `${endDate}T${endTime}Z`
@@ -37,7 +39,7 @@
       await Promise.all(
         visits.map((v) =>
           updateVisit(v.id, v.id === primary?.id
-            ? { category, category_override: true, status: 'done' }
+            ? { category, days, category_override: true, status: 'done' }
             : { status: 'done' }),
         ),
       )
@@ -73,7 +75,10 @@
           options={CATEGORIES.map((c) => [c, CATEGORY_LABELS[c] ?? c])}
         />
       </div>
-      {#if category}<p class="muted">Points: {points(category)}</p>{/if}
+      {#if isSameDayCategory(category)}
+        <div class="field"><label for="et-days">Days</label><DaysStepper id="et-days" bind:value={days} /></div>
+      {/if}
+      {#if category}<p class="muted">Points: {points(category, days)}</p>{/if}
     {/if}
 
     {#if err}<p class="err">{err}</p>{/if}

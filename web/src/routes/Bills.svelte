@@ -4,7 +4,8 @@
 <script>
   import { listTrips, listVisits, listLegsForTrips, listBills, createBill, updateTrip, updateVisit, listTravelPlaces, createLeg, updateLeg, softDeleteLeg, softDeleteTrip } from '../lib/db.js'
   import { officer } from '../lib/auth.js'
-  import { CATEGORY_LABELS, suggestedNights, suggestedFood } from '../lib/scoring.js'
+  import { CATEGORY_LABELS, suggestedNights, suggestedFood, isSameDayCategory, categoryWithDays } from '../lib/scoring.js'
+  import DaysStepper from '../components/DaysStepper.svelte'
   import { leg as mkLeg, makeTrip, billTotals } from '../lib/billmath.js'
   import { toBillTrips, snapshotBill, buildStoredTrips, tourSortKey, institutesForTrip, purposeLineForTrip } from '../lib/billsnapshot.js'
   import { fillBillTemplate, fillLocalBillTemplate, downloadBuffer } from '../lib/xlsx.js'
@@ -105,6 +106,13 @@
     const pv = primaryVisit(tripId)
     if (!pv) return
     const updated = await updateVisit(pv.id, { category, category_override: true })
+    visits = visits.map((v) => (v.id === updated.id ? updated : v))
+  }
+
+  async function setDays(tripId, days) {
+    const pv = primaryVisit(tripId)
+    if (!pv) return
+    const updated = await updateVisit(pv.id, { days })
     visits = visits.map((v) => (v.id === updated.id ? updated : v))
   }
 
@@ -289,7 +297,7 @@
                 <td>{institutesForTrip(t.id, visits).join(', ') || '—'}</td>
                 <td>{pv ? `${pv.start_date} – ${pv.end_date}` : ''}</td>
                 <td>{tVisits.length} visit{tVisits.length === 1 ? '' : 's'}</td>
-                <td>{pv?.category ?? ''}</td>
+                <td>{pv ? categoryWithDays(pv.category, pv.days) : ''}</td>
                 <td>{tLegs.length} travel{tLegs.length === 1 ? '' : 's'} · ৳{tLegs.reduce((s, l) => s + Number(l.fare), 0)}</td>
               {/if}
             </tr>
@@ -309,7 +317,10 @@
                 <label for="cat-{tripId}">Category</label>
                 <Dropdown id="cat-{tripId}" value={pv.category} options={Object.entries(CATEGORY_LABELS)} on:change={(e) => setCategory(tripId, e.target.value)} />
               </div>
-              <div class="muted derived">Nights: {suggestedNights(pv.category)} · Food days: {suggestedFood(pv.category)}</div>
+              {#if isSameDayCategory(pv.category)}
+                <div class="field"><label for="days-{tripId}">Days</label><DaysStepper id="days-{tripId}" value={pv.days} on:change={(e) => setDays(tripId, e.detail)} /></div>
+              {/if}
+              <div class="muted derived">Nights: {suggestedNights(pv.category)} · Food days: {suggestedFood(pv.category, pv.days)}</div>
             </div>
             <h3 class="eyebrow">Travel details</h3>
             <table>

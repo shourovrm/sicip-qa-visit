@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import bd.sicip.qavisit.data.db.Visit
 import bd.sicip.qavisit.domain.CATEGORY_LABELS
+import bd.sicip.qavisit.domain.scoredDays
 
 @Composable
 fun VisitDetail(visit: Visit, officerName: String? = null) {
@@ -43,6 +44,7 @@ fun VisitDetail(visit: Visit, officerName: String? = null) {
         Row2("Start date", visit.startDate)
         Row2("End date", visit.endDate)
         Row2("Category", CATEGORY_LABELS[visit.category] ?: visit.category)
+        if (scoredDays(visit.category, visit.days) > 1) Row2("Days", visit.days.toString())
         if (visit.remarks != null) Row2("Remarks", visit.remarks)
     }
 }

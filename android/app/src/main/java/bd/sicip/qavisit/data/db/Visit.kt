@@ -31,6 +31,8 @@ data class Visit(
     @ColumnInfo(name = "start_date") val startDate: String,
     @ColumnInfo(name = "end_date") val endDate: String,
     val category: String = "N/A",
+    // day count for a same-day (D / E) visit; ignored for other categories (domain.scoredDays).
+    @ColumnInfo(defaultValue = "1") val days: Int = 1,
     @ColumnInfo(name = "category_override") val categoryOverride: Boolean = false,
     @ColumnInfo(name = "is_additional") val isAdditional: Boolean = false,
     val status: String = "scheduled",

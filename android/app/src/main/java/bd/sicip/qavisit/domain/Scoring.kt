@@ -23,7 +23,19 @@ val POINTS: Map<String, Int> = mapOf(
     "N/A" to 0,
 )
 
-fun points(category: String): Int = POINTS[category] ?: 0
+// D and E mean "back the same day": no night away. a visit that takes several such days keeps
+// its code and carries a day count instead of a new category.
+fun isSameDayCategory(category: String): Boolean = category == "D" || category == "E"
+
+// days only counts for D / E. every other category already has its span in the code -- this
+// also makes a count left behind by a later category change harmless.
+fun scoredDays(category: String, days: Int): Int = if (isSameDayCategory(category)) days else 1
+
+fun points(category: String, days: Int = 1): Int = (POINTS[category] ?: 0) * scoredDays(category, days)
+
+// short form for lists: "D × 3 days" when a same-day visit took more than one day.
+fun categoryWithDays(category: String, days: Int): String =
+    if (scoredDays(category, days) > 1) "$category × $days days" else category
 
 // category -> (days, nights) span it represents. single source for bill allowances: nights-away
 // and food-days are both derived from this, not stored/edited separately -- see suggestedNights/
@@ -53,10 +65,11 @@ fun suggestedNights(category: String): Int = CATEGORY_SPANS[category]?.second ?:
 
 // food-days = every night full + a half-day for each day beyond the last night (the day-1
 // morning-out and the final travel-home day), same shape as BillMath's old span-default rule,
-// now keyed off the category instead of raw dates.
-fun suggestedFood(category: String): Double {
+// now keyed off the category instead of raw dates. a D visit over several days gets its half
+// food-day once per day.
+fun suggestedFood(category: String, days: Int = 1): Double {
     val (d, n) = CATEGORY_SPANS[category] ?: (0 to 0)
-    return n + 0.5 * (d - n)
+    return (n + 0.5 * (d - n)) * scoredDays(category, days)
 }
 
 // full explanation shown wherever the user picks/reads a category (dropdowns); stored value stays
@@ -83,25 +96,25 @@ val CATEGORY_LABELS: Map<String, String> = mapOf(
 
 // minimal shape scoring needs from a visit; keeps this file free of Room/android deps.
 // done = visit.status == "done" -- only finished visits score, scheduled ones are worth 0.
-data class VisitScore(val officerId: String, val category: String, val deleted: Boolean = false, val done: Boolean = true)
+data class VisitScore(val officerId: String, val category: String, val deleted: Boolean = false, val done: Boolean = true, val days: Int = 1)
 
 fun totalPoints(visits: List<VisitScore>): Int =
-    visits.filter { !it.deleted && it.done }.sumOf { points(it.category) }
+    visits.filter { !it.deleted && it.done }.sumOf { points(it.category, it.days) }
 
 // officers ranked by summed points, lowest first (fewer points = better rank, see DECISIONS.md)
 fun rank(visits: List<VisitScore>): List<Pair<String, Int>> =
     visits.filter { !it.deleted && it.done }
         .groupBy { it.officerId }
-        .mapValues { (_, v) -> v.sumOf { points(it.category) } }
+        .mapValues { (_, v) -> v.sumOf { points(it.category, it.days) } }
         .entries.sortedBy { it.value }
         .map { it.key to it.value }
 
 // visits within a calendar month, for the home dashboard's "this month: n visits · m pts" line.
-data class MonthVisit(val startDate: String, val category: String, val deleted: Boolean = false, val done: Boolean = true)
+data class MonthVisit(val startDate: String, val category: String, val deleted: Boolean = false, val done: Boolean = true, val days: Int = 1)
 
 // yearMonth as "yyyy-MM" (java.time.YearMonth.toString() shape); startDate compared by its
 // first 7 chars so this stays a plain string op, no date parsing needed.
 fun monthSummary(visits: List<MonthVisit>, yearMonth: String): Pair<Int, Int> {
     val inMonth = visits.filter { !it.deleted && it.done }.filter { it.startDate.take(7) == yearMonth }
-    return inMonth.size to inMonth.sumOf { points(it.category) }
+    return inMonth.size to inMonth.sumOf { points(it.category, it.days) }
 }

@@ -9,8 +9,25 @@ export const POINTS = {
   'C+': 32, 'C': 20, 'D+': 16, 'D': 4, 'E': 1, 'N/A': 0,
 }
 
-export function points(category) {
-  return POINTS[category] ?? 0
+// D and E mean "back the same day": no night away. a visit that takes several such days keeps
+// its code and carries a day count instead of a new category.
+export function isSameDayCategory(category) {
+  return category === 'D' || category === 'E'
+}
+
+// days only counts for D / E. every other category already has its span in the code -- this
+// also makes a count left behind by a later category change harmless.
+export function scoredDays(category, days = 1) {
+  return isSameDayCategory(category) ? days : 1
+}
+
+export function points(category, days = 1) {
+  return (POINTS[category] ?? 0) * scoredDays(category, days)
+}
+
+// short form for lists: "D × 3 days" when a same-day visit took more than one day.
+export function categoryWithDays(category, days = 1) {
+  return scoredDays(category, days) > 1 ? `${category} × ${days} days` : category
 }
 
 // category -> [days, nights] span it represents. single source for bill allowances.
@@ -25,10 +42,11 @@ export function suggestedNights(category) {
   return CATEGORY_SPANS[category]?.[1] ?? 0
 }
 
-// food-days = every night full + a half-day for each day beyond the last night.
-export function suggestedFood(category) {
+// food-days = every night full + a half-day for each day beyond the last night. a D visit over
+// several days gets its half food-day once per day.
+export function suggestedFood(category, days = 1) {
   const [d, n] = CATEGORY_SPANS[category] ?? [0, 0]
-  return n + 0.5 * (d - n)
+  return (n + 0.5 * (d - n)) * scoredDays(category, days)
 }
 
 // full explanation shown wherever the user picks/reads a category (dropdowns).
@@ -54,7 +72,7 @@ export const CATEGORY_LABELS = {
 
 // only done, non-deleted visits score (scheduled visits don't count yet). missing `done` = true.
 export function totalPoints(visits) {
-  return visits.filter((v) => !v.deleted && v.done !== false).reduce((sum, v) => sum + points(v.category), 0)
+  return visits.filter((v) => !v.deleted && v.done !== false).reduce((sum, v) => sum + points(v.category, v.days), 0)
 }
 
 // officers ranked by summed points, fewest first (#1 = fewest points). returns [[officerId, points], ...]
@@ -62,7 +80,7 @@ export function rank(visits) {
   const byOfficer = new Map()
   for (const v of visits) {
     if (v.deleted || v.done === false) continue
-    byOfficer.set(v.officerId, (byOfficer.get(v.officerId) ?? 0) + points(v.category))
+    byOfficer.set(v.officerId, (byOfficer.get(v.officerId) ?? 0) + points(v.category, v.days))
   }
   return [...byOfficer.entries()].sort((a, b) => a[1] - b[1])
 }
@@ -70,7 +88,7 @@ export function rank(visits) {
 // visits within a calendar month (yearMonth = "yyyy-MM"), for "this month: n visits · m pts".
 export function monthSummary(visits, yearMonth) {
   const inMonth = visits.filter((v) => !v.deleted && v.done !== false && v.startDate.slice(0, 7) === yearMonth)
-  return [inMonth.length, inMonth.reduce((sum, v) => sum + points(v.category), 0)]
+  return [inMonth.length, inMonth.reduce((sum, v) => sum + points(v.category, v.days), 0)]
 }
 
 // "Last month" rank cutoff: last day of the month before `today` (iso "yyyy-MM-dd"). day 0 of
