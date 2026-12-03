@@ -30,11 +30,15 @@ private val STARTED_FMT = DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", Local
 fun startedLabel(startedAt: String): String =
     Instant.parse(startedAt).atZone(ZoneOffset.UTC).format(STARTED_FMT)
 
-// primary visit on a trip = first non-additional one; if every visit is (somehow) marked
-// additional, fall back to the first one so a trip is never left without a "primary".
+// primary visit on a trip = the non-additional one End tour gave a category (only the primary
+// gets one), else the first non-additional one; if every visit is (somehow) marked additional,
+// fall back to the first one so a trip is never left without a "primary". category first: two
+// visits can share a start date, and then the list order (start_date) can't tell them apart.
 // generic over the caller's own row type so this stays free of the Room Visit entity.
-fun <T> primaryVisit(visits: List<T>, isAdditional: (T) -> Boolean): T? =
-    visits.firstOrNull { !isAdditional(it) } ?: visits.firstOrNull()
+fun <T> primaryVisit(visits: List<T>, isAdditional: (T) -> Boolean, hasCategory: (T) -> Boolean): T? {
+    val candidates = visits.filter { !isAdditional(it) }
+    return candidates.firstOrNull(hasCategory) ?: candidates.firstOrNull() ?: visits.firstOrNull()
+}
 
 // leg-fare sum, Bengali taka symbol + thousands separator. drops a bare ".00".
 fun formatFare(total: Double): String {
@@ -64,11 +68,14 @@ fun tourEndKey(legArrs: List<Pair<String, String>>, finishedAt: String?): String
 
 // T5 #2: tour-select card title = every visit's institute, primary's first, comma-separated,
 // no dedup (spec: "ALL institute names"). generic like primaryVisit above, no Room dependency.
-fun <T> instituteTitle(visits: List<T>, isAdditional: (T) -> Boolean, institute: (T) -> String): String {
-    if (visits.isEmpty()) return ""
-    val primaryIdx = visits.indexOfFirst { !isAdditional(it) }.let { if (it >= 0) it else 0 }
-    val ordered = listOf(visits[primaryIdx]) + visits.filterIndexed { i, _ -> i != primaryIdx }
-    return ordered.joinToString(", ") { institute(it) }
+fun <T> instituteTitle(
+    visits: List<T>,
+    isAdditional: (T) -> Boolean,
+    hasCategory: (T) -> Boolean,
+    institute: (T) -> String,
+): String {
+    val primary = primaryVisit(visits, isAdditional, hasCategory) ?: return ""
+    return (listOf(primary) + visits.filter { it !== primary }).joinToString(", ") { institute(it) }
 }
 
 // T5 #2: tour-select card subtitle -- "start – end · N visit(s) · N travel(s) · Σ fare",

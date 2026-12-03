@@ -138,7 +138,7 @@ private suspend fun loadUnsubmitted(db: AppDb, officerId: String): Pair<List<Tri
     val orphans = mutableListOf<OrphanTrip>()
     db.tripDao().finishedUnsubmittedByOfficer(officerId).forEach { trip ->
         val visits = db.visitDao().byTrip(trip.id)
-        val primary = primaryVisit(visits) { it.isAdditional }
+        val primary = primaryVisit(visits, { it.isAdditional }, { it.category != "N/A" })
         if (primary == null) { orphans += OrphanTrip(trip, visits.isNotEmpty()); return@forEach }
         candidates += TripCandidate(trip, primary, visits, db.travelLegDao().byTrip(trip.id))
     }
@@ -257,7 +257,7 @@ private fun NewBillPicker(
                         Column(modifier = Modifier.padding(start = 8.dp)) {
                             // T5 #2: every institute, primary first, full names (wrap allowed -- no maxLines here)
                             Text(
-                                instituteTitle(c.visits, { it.isAdditional }, { it.institute }),
+                                instituteTitle(c.visits, { it.isAdditional }, { it.category != "N/A" }, { it.institute }),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
@@ -673,7 +673,7 @@ private fun TripEditCard(edit: TripEdit, db: AppDb) {
 
     Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(instituteTitle(edit.candidate.visits, { it.isAdditional }, { it.institute }), style = MaterialTheme.typography.titleMedium)
+            Text(instituteTitle(edit.candidate.visits, { it.isAdditional }, { it.category != "N/A" }, { it.institute }), style = MaterialTheme.typography.titleMedium)
             Text(
                 purposeLine(edit.candidate.visits),
                 style = MaterialTheme.typography.bodySmall,

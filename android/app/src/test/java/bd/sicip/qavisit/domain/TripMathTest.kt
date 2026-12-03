@@ -49,20 +49,26 @@ class TripMathTest {
     }
 
     // ---- primaryVisit ----
-    private data class Row(val id: String, val additional: Boolean)
+    private data class Row(val id: String, val additional: Boolean, val category: String = "N/A")
 
     @Test fun primaryVisit_picks_first_non_additional() {
         val rows = listOf(Row("a", true), Row("b", false), Row("c", false))
-        assertEquals(Row("b", false), primaryVisit(rows) { it.additional })
+        assertEquals(Row("b", false), primaryVisit(rows, { it.additional }, { it.category != "N/A" }))
     }
 
     @Test fun primaryVisit_falls_back_to_first_when_all_additional() {
         val rows = listOf(Row("a", true), Row("b", true))
-        assertEquals(Row("a", true), primaryVisit(rows) { it.additional })
+        assertEquals(Row("a", true), primaryVisit(rows, { it.additional }, { it.category != "N/A" }))
+    }
+
+    // same start date: list order can't tell them apart, the category End tour set can
+    @Test fun primaryVisit_prefers_the_visit_with_a_category() {
+        val rows = listOf(Row("a", false), Row("b", false, "A*"))
+        assertEquals(Row("b", false, "A*"), primaryVisit(rows, { it.additional }, { it.category != "N/A" }))
     }
 
     @Test fun primaryVisit_empty_list_is_null() {
-        assertEquals(null, primaryVisit(emptyList<Row>()) { it.additional })
+        assertEquals(null, primaryVisit(emptyList<Row>(), { it.additional }, { it.category != "N/A" }))
     }
 
     // ---- formatFare ----
@@ -116,17 +122,17 @@ class TripMathTest {
         )
         assertEquals(
             "SDC Overseas Training Center, Kamarpara TTC, Lalmatia Mohila College",
-            instituteTitle(visits, { it.additional }, { it.institute }),
+            instituteTitle(visits, { it.additional }, { false }, { it.institute }),
         )
     }
 
     @Test fun instituteTitle_single_visit() {
         val visits = listOf(VisitRow("XYZ Institute", false))
-        assertEquals("XYZ Institute", instituteTitle(visits, { it.additional }, { it.institute }))
+        assertEquals("XYZ Institute", instituteTitle(visits, { it.additional }, { false }, { it.institute }))
     }
 
     @Test fun instituteTitle_empty_is_blank() {
-        assertEquals("", instituteTitle(emptyList<VisitRow>(), { it.additional }, { it.institute }))
+        assertEquals("", instituteTitle(emptyList<VisitRow>(), { it.additional }, { false }, { it.institute }))
     }
 
     // ---- tourSubtitle ----

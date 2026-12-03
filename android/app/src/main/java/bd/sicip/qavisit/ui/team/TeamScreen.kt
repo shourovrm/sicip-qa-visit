@@ -117,7 +117,7 @@ private fun teamUiState(
 
         val subtitle = when (status) {
             is TeamStatus.OnVisit -> {
-                val primary = trip?.let { t -> primaryVisit(visitsByTrip[t.id].orEmpty()) { v -> v.isAdditional } }
+                val primary = trip?.let { t -> primaryVisit(visitsByTrip[t.id].orEmpty(), { v -> v.isAdditional }, { v -> v.category != "N/A" }) }
                 val place = primary?.let { "${it.institute} · ${it.district} · " }.orEmpty()
                 "${place}since ${status.since}"
             }

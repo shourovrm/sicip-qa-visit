@@ -48,7 +48,7 @@ private val CATEGORIES = POINTS.keys.toList()
 fun FinishTripDialog(trip: Trip, visits: List<Visit>, db: AppDb, onDismiss: () -> Unit, onFinished: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val primary = remember(visits) { primaryVisit(visits) { it.isAdditional } }
+    val primary = remember(visits) { primaryVisit(visits, { it.isAdditional }, { it.category != "N/A" }) }
     var endDate by remember { mutableStateOf(LocalDate.now().toString()) }
     var endTime by remember { mutableStateOf(String.format("%02d:%02d:00", LocalTime.now().hour, LocalTime.now().minute)) }
     val finishedAt = "${endDate}T${endTime}Z"

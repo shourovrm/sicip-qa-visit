@@ -197,7 +197,7 @@ fun HomeScreen(
                 item {
                     ActiveTripHero(
                         dayNumber = dayNumber(trip.startedAt),
-                        primary = primaryVisit(state.activeTripVisits) { it.isAdditional },
+                        primary = primaryVisit(state.activeTripVisits, { it.isAdditional }, { it.category != "N/A" }),
                         startedAt = trip.startedAt,
                         visitCount = state.activeTripVisits.size,
                         travelCount = state.activeTripLegs.size,
