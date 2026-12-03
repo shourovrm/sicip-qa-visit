@@ -2,6 +2,7 @@
 // reset link, how to spot TMS's "expired" refusal, banner text for one that expires soon.
 // twin of android data/tms/TmsPassword.kt
 export const TMS_PASSWORD_RESET_URL = 'https://doptor.sicip.gov.bd/password-expire-reset'
+export const TMS_FORGOT_PASSWORD_URL = 'https://doptor.sicip.gov.bd/forgot-pass'
 export const PASSWORD_EXPIRED_TEXT = 'Your TMS password has expired. Reset it, then sign in again on Profile.'
 const WARNING_DAYS = 14
 const DAY_MS = 86_400_000
@@ -9,6 +10,14 @@ const DAY_MS = 86_400_000
 // TMS refuses an expired password with "Your Password has expired! Please Reset now!"
 export function isPasswordExpiredMessage(message) {
   return /password/i.test(message) && /expired/i.test(message)
+}
+
+// reset page for a TMS refusal, picked the way TMS's own website does; '' for other failures
+// (no connection, server down), where a reset would not help
+export function passwordResetUrl(message) {
+  if (isPasswordExpiredMessage(message)) return TMS_PASSWORD_RESET_URL
+  if (/not match/i.test(message)) return TMS_FORGOT_PASSWORD_URL
+  return ''
 }
 
 // expiresOn and today as 'YYYY-MM-DD' -> banner text when within WARNING_DAYS or past, else ''

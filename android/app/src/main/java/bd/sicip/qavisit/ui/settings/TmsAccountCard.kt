@@ -36,9 +36,8 @@ import androidx.compose.ui.unit.dp
 import bd.sicip.qavisit.data.tms.TmsAuth
 import bd.sicip.qavisit.data.tms.TmsAuthState
 import bd.sicip.qavisit.data.tms.TmsLoginResult
-import bd.sicip.qavisit.data.tms.TMS_PASSWORD_RESET_URL
 import bd.sicip.qavisit.data.tms.TmsServices
-import bd.sicip.qavisit.data.tms.isPasswordExpiredMessage
+import bd.sicip.qavisit.data.tms.passwordResetUrl
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -84,7 +83,7 @@ private fun SignedIn(auth: TmsAuth, displayName: String?, expiresAt: Long, failu
     }
     if (failure != null) {
         Text("Last TMS sign-in failed: $failure", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        if (isPasswordExpiredMessage(failure)) ResetPasswordButton()
+        passwordResetUrl(failure)?.let { ResetPasswordButton(it) }
         OutlinedButton(
             onClick = { scope.launch { auth.retry() } },
             modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -96,12 +95,12 @@ private fun SignedIn(auth: TmsAuth, displayName: String?, expiresAt: Long, failu
     ) { Text("Sign out") }
 }
 
-// opens Doptor's reset page, where TMS's own website sends an expired password
+// opens Doptor's reset page in the browser
 @Composable
-private fun ResetPasswordButton() {
+private fun ResetPasswordButton(url: String) {
     val uriHandler = LocalUriHandler.current
     OutlinedButton(
-        onClick = { uriHandler.openUri(TMS_PASSWORD_RESET_URL) },
+        onClick = { uriHandler.openUri(url) },
         modifier = Modifier.fillMaxWidth().height(48.dp),
     ) { Text("Reset password") }
 }
@@ -148,7 +147,7 @@ private fun LoginForm(auth: TmsAuth) {
     )
     error?.let {
         Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        if (isPasswordExpiredMessage(it)) ResetPasswordButton()
+        passwordResetUrl(it)?.let { url -> ResetPasswordButton(url) }
     }
     FilledTonalButton(
         onClick = {

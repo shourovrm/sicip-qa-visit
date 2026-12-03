@@ -7,12 +7,22 @@ import java.time.temporal.ChronoUnit
 
 // where TMS's own website sends an expired password
 const val TMS_PASSWORD_RESET_URL = "https://doptor.sicip.gov.bd/password-expire-reset"
+// where it sends a wrong password
+const val TMS_FORGOT_PASSWORD_URL = "https://doptor.sicip.gov.bd/forgot-pass"
 const val TMS_PASSWORD_EXPIRED_TEXT = "Your TMS password has expired. Reset it, then sign in again on Profile."
 private const val WARNING_DAYS = 14L
 
 // TMS refuses an expired password with "Your Password has expired! Please Reset now!"
 fun isPasswordExpiredMessage(message: String): Boolean =
     message.contains("password", ignoreCase = true) && message.contains("expired", ignoreCase = true)
+
+// reset page for a TMS refusal, picked the way TMS's own website does; null for other failures
+// (no connection, server down), where a reset would not help
+fun passwordResetUrl(message: String): String? {
+    if (isPasswordExpiredMessage(message)) return TMS_PASSWORD_RESET_URL
+    if (message.contains("not match", ignoreCase = true)) return TMS_FORGOT_PASSWORD_URL
+    return null
+}
 
 // banner text when the password expires within WARNING_DAYS, else null
 fun passwordExpiringText(expiresOn: LocalDate, today: LocalDate): String? {
