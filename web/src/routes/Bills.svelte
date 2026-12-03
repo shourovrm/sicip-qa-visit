@@ -311,7 +311,9 @@
           {@const pv = visits.find((v) => v.trip_id === tripId && !v.is_additional)}
           {@const tLegs = legs.filter((l) => l.trip_id === tripId).sort((a, b) => (a.dep_date + a.dep_time).localeCompare(b.dep_date + b.dep_time))}
           <div class="preview-trip">
-            <p><b>{purposeLineForTrip(tripId, visits)}</b></p>
+            <!-- institute first, like android's bill editor: the purpose line alone does not say where -->
+            <p class="preview-institute"><b>{institutesForTrip(tripId, visits).join(', ') || 'Tour'}</b></p>
+            <p class="muted text-sm preview-purpose">{purposeLineForTrip(tripId, visits)}</p>
             <div class="row-wrap cat-row">
               <div class="field cat-field">
                 <label for="cat-{tripId}">Category</label>
@@ -395,6 +397,8 @@
 <style>
   h3 { margin: 16px 0 8px; }
   .card { margin-bottom: 16px; }
+  .preview-institute { margin: 0; }
+  .preview-purpose { margin: 4px 0 12px; }
   .preview-trip { border: 1px solid var(--outline); border-radius: var(--radius-input); padding: 12px; margin-bottom: 12px; }
   .cat-field { width: 280px; }
   .download-row { margin-bottom: 12px; }
