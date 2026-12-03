@@ -4,6 +4,7 @@
 <script>
   import { onDestroy } from 'svelte'
   import { loginToTms } from '../lib/tmslogin.js'
+  import { isPasswordExpiredMessage, TMS_PASSWORD_RESET_URL } from '../lib/tmspassword.js'
   import { refreshTmsSession, signInTms, signOutTms, tmsSession } from '../lib/tmsstore.js'
 
   let username = ''
@@ -50,6 +51,7 @@
       <div class="field"><label for="tms-user">TMS username</label><input id="tms-user" bind:value={username} autocomplete="username" disabled={loading} /></div>
       <div class="field"><label for="tms-pw">TMS password</label><input id="tms-pw" type="password" bind:value={password} autocomplete="current-password" disabled={loading} /></div>
       {#if error}<p class="err">{error}</p>{/if}
+      {#if isPasswordExpiredMessage(error)}<p><a class="btn-link" href={TMS_PASSWORD_RESET_URL} target="_blank" rel="noopener noreferrer">Reset password</a></p>{/if}
       <button type="submit" class="btn" disabled={loading || !username.trim() || !password}>{loading ? 'Signing in…' : 'Sign in'}</button>
     </form>
     <p class="hint">Your password goes straight to TMS and is not saved in this browser.</p>

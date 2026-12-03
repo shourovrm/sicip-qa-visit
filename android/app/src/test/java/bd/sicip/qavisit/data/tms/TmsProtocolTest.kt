@@ -117,6 +117,17 @@ class TmsProtocolTest {
     }
 
     @Test
+    fun `password expiry date comes from user_info`() = runBlocking {
+        val live = TmsRawResponse(
+            200,
+            """{"status":"success","data":{"token":"$goodToken","day_diff":90,"user_info":{"username":"rina01","password_expiry_date":"2027-03-03"}}}""",
+        )
+        val auth = TmsAuth(FakeVault(), ScriptedTransport(mutableListOf({ live })), { 1_000L }, { })
+        auth.bearer()
+        assertEquals(TmsAuthState.LoggedIn("rina01", 4102444800L, java.time.LocalDate.of(2027, 3, 3)), auth.state.value)
+    }
+
+    @Test
     fun `three transient failures end in Failed`() {
         val transport = ScriptedTransport(mutableListOf({ serverDown }, { serverDown }, { serverDown }))
         val auth = TmsAuth(FakeVault(), transport, { 1_000L }, { })

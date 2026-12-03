@@ -36,7 +36,7 @@ function displayNameOf(data, username) {
   return found ? found.trim() : username
 }
 
-// -> {token, displayName, expiresAt (epoch seconds)}; throws Error(TMS message) on refusal
+// -> {token, displayName, expiresAt (epoch seconds), passwordExpiresOn ('YYYY-MM-DD' or null)}; throws Error(TMS message) on refusal
 export async function loginToTms(username, password, { fetchImpl = fetch, userAgent = navigator.userAgent, nowSeconds = () => Math.floor(Date.now() / 1000) } = {}) {
   const body = { username, password, user_agent: userAgent, user_ip: await publicIp(fetchImpl) }
   let response
@@ -55,5 +55,6 @@ export async function loginToTms(username, password, { fetchImpl = fetch, userAg
     token: data.token,
     displayName: displayNameOf(data, username),
     expiresAt: jwtExpiry(data.token) ?? nowSeconds() + FALLBACK_LIFETIME_SECONDS,
+    passwordExpiresOn: data.user_info?.password_expiry_date ?? null,
   }
 }

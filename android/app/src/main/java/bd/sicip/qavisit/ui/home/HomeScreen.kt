@@ -51,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,7 +107,8 @@ fun HomeScreen(
     val vm = remember(officerId, db) { HomeViewModel(officerId, db, sessionStore, client, context = context) }
     val state by vm.state.collectAsState(initial = HomeUiState())
     val updateNotice by vm.updateNotice.collectAsState()
-    val tmsBanners = rememberTmsBannerState(officerId, db)
+    var dismissedTmsNotice by rememberSaveable { mutableStateOf<String?>(null) }
+    val tmsBanners = rememberTmsBannerState(officerId, db, dismissedTmsNotice)
     val openTmsSettings = LocalOpenTmsSettings.current
     val scope = rememberCoroutineScope()
     // set only for a legacy Monitoring Visit row with no visit_type yet (QA report spec §1) --
@@ -173,7 +175,11 @@ fun HomeScreen(
             }
 
             if (tmsBanners.any) {
-                item { TmsBanners(tmsBanners, onOpenSettings = openTmsSettings) }
+                item { TmsBanners(
+                        tmsBanners,
+                        onOpenSettings = openTmsSettings,
+                        onDismissPasswordNotice = { dismissedTmsNotice = tmsBanners.passwordNotice },
+                    ) }
             }
 
             item {

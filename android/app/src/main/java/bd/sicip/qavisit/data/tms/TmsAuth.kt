@@ -14,12 +14,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.time.LocalDate
 
 sealed interface TmsAuthState {
     data object LoggedOut : TmsAuthState
 
-    // expiresAt = epoch seconds; 0 until a login succeeded in this process (creds stored, token not yet fetched)
-    data class LoggedIn(val displayName: String, val expiresAt: Long) : TmsAuthState
+    // expiresAt = epoch seconds; 0 until a login succeeded in this process (creds stored, token not yet fetched).
+    // passwordExpiresOn: from the last login reply; null until then
+    data class LoggedIn(val displayName: String, val expiresAt: Long, val passwordExpiresOn: LocalDate? = null) : TmsAuthState
     // credentialsStored: the officer did sign in and the vault still holds the login; only a
     // background re-login failed. the account card keeps showing the signed-in view then.
     data class Failed(val message: String, val credentialsStored: Boolean = false) : TmsAuthState
@@ -144,8 +146,15 @@ class TmsAuth(
         token = newToken
         expiresAt = jwtExpiry(newToken) ?: (nowSeconds() + 12 * 3600) // unreadable exp: assume half the 24 h life
         displayName = displayNameOf(data, credentials.username)
-        _state.value = TmsAuthState.LoggedIn(displayName, expiresAt)
+        _state.value = TmsAuthState.LoggedIn(displayName, expiresAt, passwordExpiryOf(data))
         return newToken
+    }
+
+    // user_info.password_expiry_date "2027-03-03"; null when absent or unreadable (the warning is optional)
+    private fun passwordExpiryOf(data: JsonObject): LocalDate? {
+        val info = data["user_info"] as? JsonObject ?: return null
+        val text = (info["password_expiry_date"] as? JsonPrimitive)?.contentOrNull ?: return null
+        return runCatching { LocalDate.parse(text) }.getOrNull()
     }
 
     // live TMS puts the person's name at user_info.employee.name; older shapes/keys are the fallback.

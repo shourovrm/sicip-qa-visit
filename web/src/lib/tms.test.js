@@ -43,7 +43,7 @@ describe('tmslogin', () => {
     const token = jwt({ exp: 1790000000 })
     const fetchImpl = fakeFetch(jsonReply(200, { status: 'success', data: { token, user_info: { employee: { name: 'Riad' } } } }))
     const session = await loginToTms('riad', 'secret', { fetchImpl, userAgent: 'UA/1' })
-    expect(session).toEqual({ token, displayName: 'Riad', expiresAt: 1790000000 })
+    expect(session).toEqual({ token, displayName: 'Riad', expiresAt: 1790000000 , passwordExpiresOn: null })
     const [url, init] = fetchImpl.mock.calls[1]
     expect(url).toBe('https://bee.sicip.gov.bd/api/auth/login')
     expect(init.method).toBe('POST')

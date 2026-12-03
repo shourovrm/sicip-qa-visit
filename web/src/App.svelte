@@ -3,6 +3,7 @@
   import { route } from './lib/router.js'
   import TopBar from './components/TopBar.svelte'
   import TmsErrorBanner from './components/TmsErrorBanner.svelte'
+  import TmsPasswordBanner from './components/TmsPasswordBanner.svelte'
   import Login from './routes/Login.svelte'
   import ResetPassword from './routes/ResetPassword.svelte'
   import Home from './routes/Home.svelte'
@@ -34,6 +35,7 @@
   <Login />
 {:else}
   <TmsErrorBanner />
+  <TmsPasswordBanner />
   <TopBar />
   <main>
     <svelte:component this={Page} />

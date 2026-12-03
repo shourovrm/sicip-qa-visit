@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -35,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import bd.sicip.qavisit.data.tms.TmsAuth
 import bd.sicip.qavisit.data.tms.TmsAuthState
 import bd.sicip.qavisit.data.tms.TmsLoginResult
+import bd.sicip.qavisit.data.tms.TMS_PASSWORD_RESET_URL
 import bd.sicip.qavisit.data.tms.TmsServices
+import bd.sicip.qavisit.data.tms.isPasswordExpiredMessage
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -81,6 +84,7 @@ private fun SignedIn(auth: TmsAuth, displayName: String?, expiresAt: Long, failu
     }
     if (failure != null) {
         Text("Last TMS sign-in failed: $failure", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (isPasswordExpiredMessage(failure)) ResetPasswordButton()
         OutlinedButton(
             onClick = { scope.launch { auth.retry() } },
             modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -90,6 +94,16 @@ private fun SignedIn(auth: TmsAuth, displayName: String?, expiresAt: Long, failu
         onClick = { scope.launch { auth.logout() } },
         modifier = Modifier.fillMaxWidth().height(48.dp),
     ) { Text("Sign out") }
+}
+
+// opens Doptor's reset page, where TMS's own website sends an expired password
+@Composable
+private fun ResetPasswordButton() {
+    val uriHandler = LocalUriHandler.current
+    OutlinedButton(
+        onClick = { uriHandler.openUri(TMS_PASSWORD_RESET_URL) },
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+    ) { Text("Reset password") }
 }
 
 // "2 Oct, 1:23 PM" in the phone's zone
@@ -132,7 +146,10 @@ private fun LoginForm(auth: TmsAuth) {
         },
         modifier = Modifier.fillMaxWidth(),
     )
-    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    error?.let {
+        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (isPasswordExpiredMessage(it)) ResetPasswordButton()
+    }
     FilledTonalButton(
         onClick = {
             loading = true

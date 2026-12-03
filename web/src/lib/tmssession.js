@@ -1,4 +1,4 @@
-// TMS session kept in localStorage: token, display name, expiry. NEVER the password -- an
+// TMS session kept in localStorage: token, display name, expiry, password expiry date. NEVER the password -- an
 // expired session just means "log in again" (no silent re-login on the web).
 const KEY = 'tmsSession'
 
@@ -16,8 +16,8 @@ export function loadTmsSession(nowSeconds = nowSecondsDefault()) {
   return session
 }
 
-export function saveTmsSession({ token, displayName, expiresAt }) {
-  localStorage.setItem(KEY, JSON.stringify({ token, displayName, expiresAt }))
+export function saveTmsSession({ token, displayName, expiresAt, passwordExpiresOn }) {
+  localStorage.setItem(KEY, JSON.stringify({ token, displayName, expiresAt, passwordExpiresOn }))
 }
 
 // logout, expiry, or a 401 from TMS
