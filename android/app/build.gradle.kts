@@ -23,8 +23,8 @@ android {
         applicationId = "bd.sicip.qavisit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "1.25.5"
+        versionCode = 49
+        versionName = "1.25.6"
     }
 
     buildFeatures {
