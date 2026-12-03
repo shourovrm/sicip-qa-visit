@@ -5,6 +5,7 @@
   import { officers } from '../lib/officers.js'
   import { officer } from '../lib/auth.js'
   import { rank, lastDayOfPreviousMonth } from '../lib/scoring.js'
+  import { primaryVisitOfTrip } from '../lib/tourstart.js'
   import Pill from '../components/Pill.svelte'
 
   let trips = [], visits = []
@@ -23,7 +24,7 @@
   function statusFor(officerId) {
     const activeTrip = trips.find((t) => t.officer_id === officerId && t.status === 'active')
     if (activeTrip) {
-      const pv = visits.find((v) => v.trip_id === activeTrip.id && !v.is_additional)
+      const pv = primaryVisitOfTrip(activeTrip.id, visits)
       return { tone: 'visit', label: 'On tour', detail: pv ? `${pv.institute}, ${pv.district}` : '', since: activeTrip.started_at }
     }
     return { tone: 'office', label: 'In office', detail: '', since: '' }

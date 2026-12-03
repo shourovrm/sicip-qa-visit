@@ -7,6 +7,7 @@
   import { CATEGORY_LABELS, suggestedNights, suggestedFood, isSameDayCategory, categoryWithDays } from '../lib/scoring.js'
   import DaysStepper from '../components/DaysStepper.svelte'
   import { leg as mkLeg, makeTrip, billTotals } from '../lib/billmath.js'
+  import { primaryVisitOfTrip } from '../lib/tourstart.js'
   import { toBillTrips, snapshotBill, buildStoredTrips, tourSortKey, institutesForTrip, purposeLineForTrip } from '../lib/billsnapshot.js'
   import { fillBillTemplate, fillLocalBillTemplate, downloadBuffer } from '../lib/xlsx.js'
   import { buildBillHtml, buildLocalBillHtml, localBillTrips, printBillHtml } from '../lib/billhtml.js'
@@ -42,7 +43,7 @@
   }
 
   function primaryVisit(tripId) {
-    return visits.find((v) => v.trip_id === tripId && !v.is_additional)
+    return primaryVisitOfTrip(tripId, visits)
   }
 
   // true when a tour has no live (non-deleted) primary visit left -- can't be billed
@@ -281,7 +282,7 @@
         <tbody>
           {#each sortedTrips as t (t.id)}
             {@const tVisits = visits.filter((v) => v.trip_id === t.id)}
-            {@const pv = tVisits.find((v) => !v.is_additional)}
+            {@const pv = primaryVisit(t.id)}
             {@const tLegs = legs.filter((l) => l.trip_id === t.id)}
             {@const orphan = isOrphanTour(t.id)}
             <tr class:orphan-row={orphan}>
@@ -294,7 +295,7 @@
                   {/if}
                 </td>
               {:else}
-                <td>{institutesForTrip(t.id, visits).join(', ') || '—'}</td>
+                <td>{institutesForTrip(t.id, visits).join(' · ') || '—'}</td>
                 <td>{pv ? `${pv.start_date} – ${pv.end_date}` : ''}</td>
                 <td>{tVisits.length} visit{tVisits.length === 1 ? '' : 's'}</td>
                 <td>{pv ? categoryWithDays(pv.category, pv.days) : ''}</td>
@@ -308,11 +309,12 @@
       {#if selected.size > 0}
         <h3 class="eyebrow">Preview</h3>
         {#each orderedTripIds as tripId (tripId)}
-          {@const pv = visits.find((v) => v.trip_id === tripId && !v.is_additional)}
+          {@const pv = primaryVisit(tripId)}
           {@const tLegs = legs.filter((l) => l.trip_id === tripId).sort((a, b) => (a.dep_date + a.dep_time).localeCompare(b.dep_date + b.dep_time))}
           <div class="preview-trip">
-            <!-- institute first, like android's bill editor: the purpose line alone does not say where -->
-            <p class="preview-institute"><b>{institutesForTrip(tripId, visits).join(', ') || 'Tour'}</b></p>
+            <!-- institute first, like android's bill editor: the purpose line alone does not say where.
+                 " · " between institutes: names hold commas ("Excelsior World BD, Sylhet") -->
+            <p class="preview-institute"><b>{institutesForTrip(tripId, visits).join(' · ') || 'Tour'}</b></p>
             <p class="muted text-sm preview-purpose">{purposeLineForTrip(tripId, visits)}</p>
             <div class="row-wrap cat-row">
               <div class="field cat-field">

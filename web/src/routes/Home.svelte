@@ -14,7 +14,7 @@
   import StartTourModal from '../components/StartTourModal.svelte'
   import EndTourModal from '../components/EndTourModal.svelte'
   import EditTourStartModal from '../components/EditTourStartModal.svelte'
-  import { startedLabel } from '../lib/tourstart.js'
+  import { startedLabel, primaryVisitOfTrip } from '../lib/tourstart.js'
   // QA visit pack for the institute: document checklist + table templates (shared/visit-kit)
   import visitKitUrl from '../../../shared/visit-kit/SICIP-QA-visit-templates.zip?url'
 
@@ -67,7 +67,7 @@
   )
 
   $: activeTrip = trips.find((t) => t.officer_id === mine && t.status === 'active')
-  $: activeTripVisit = activeTrip ? visits.find((v) => v.trip_id === activeTrip.id && !v.is_additional) : null
+  $: activeTripVisit = activeTrip ? primaryVisitOfTrip(activeTrip.id, visits) : null
   // ONGOING: every visit attached to the active tour (primary + any added mid-tour). UPCOMING
   // excludes those -- same split as android T4. activeTrip referenced directly (not through a
   // helper) so svelte's $: sees it.

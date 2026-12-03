@@ -10,6 +10,7 @@
   import Dropdown from '../components/Dropdown.svelte'
   import DaysStepper from '../components/DaysStepper.svelte'
   import { localToday } from '../lib/wallclock.js'
+  import { tripVisitsByStart, primaryVisitOfTrip } from '../lib/tourstart.js'
 
   export let trip
   export let visits = [] // this trip's attached visits (parent's "ongoing" list)
@@ -18,7 +19,7 @@
   const CATEGORIES = Object.keys(POINTS)
 
   // primary = first non-additional visit, else fall back to the first one at all (TripMath.kt).
-  const primary = visits.find((v) => !v.is_additional) ?? visits[0] ?? null
+  const primary = primaryVisitOfTrip(trip.id, visits) ?? tripVisitsByStart(trip.id, visits)[0] ?? null
 
   const pad = (n) => String(n).padStart(2, '0')
   const now = new Date()

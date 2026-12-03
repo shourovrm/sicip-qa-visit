@@ -5,6 +5,7 @@
   import { officers } from '../lib/officers.js'
   import { CATEGORY_LABELS, suggestedNights, suggestedFood, scoredDays } from '../lib/scoring.js'
   import { institutesForTrip } from '../lib/billsnapshot.js'
+  import { primaryVisitOfTrip } from '../lib/tourstart.js'
   import Dropdown from '../components/Dropdown.svelte'
   import Pill from '../components/Pill.svelte'
 
@@ -61,7 +62,7 @@
     <!-- pv/tLegs inline `visits`/`legs` lookups (not helper fns) so svelte's compiler sees this
          each-block depends on those variables -- a helper *call* hides the dependency from
          svelte's static analysis (repo gotcha, see DECISIONS.md). -->
-    {@const pv = visits.find((v) => v.trip_id === trip.id && !v.is_additional)}
+    {@const pv = primaryVisitOfTrip(trip.id, visits)}
     {@const tLegs = legs.filter((l) => l.trip_id === trip.id)}
     <div class="card trip">
       <div class="spread" on:click={() => (openTripId = openTripId === trip.id ? null : trip.id)} role="button" tabindex="0" on:keydown={() => {}}>

@@ -6,6 +6,7 @@
 import { legDefaults, amountInWords } from './billmath.js'
 import { suggestedNights, suggestedFood } from './scoring.js'
 import { fmtDate } from './xlsx.js'
+import { tripVisitsByStart, primaryVisitOfTrip } from './tourstart.js'
 
 // build the frozen JSON blob stored in bills.data. trips arrive already in the stored shape
 // (snake_case leg keys, as built by Bills.svelte buildSnapshotTrips) and are frozen as-is.
@@ -77,8 +78,8 @@ export function purposeLineForVisit(v) {
 // all of a tour's visits, primary first -- shared ordering for both the purpose band and the
 // tour-select card's institute list.
 function orderedTripVisits(tripId, visits) {
-  const tVisits = visits.filter((v) => v.trip_id === tripId)
-  const pv = tVisits.find((v) => !v.is_additional)
+  const tVisits = tripVisitsByStart(tripId, visits)
+  const pv = primaryVisitOfTrip(tripId, visits)
   return pv ? [pv, ...tVisits.filter((v) => v !== pv)] : tVisits
 }
 
@@ -97,7 +98,7 @@ export function institutesForTrip(tripId, visits) {
 // should already be chrono-ordered (tourSortKey) -- this only shapes, it doesn't sort.
 export function buildStoredTrips(tripIds, visits, legs) {
   return tripIds.map((tripId) => {
-    const pv = visits.find((v) => v.trip_id === tripId && !v.is_additional)
+    const pv = primaryVisitOfTrip(tripId, visits)
     const tLegs = legs.filter((l) => l.trip_id === tripId).sort((a, b) => (a.dep_date + a.dep_time).localeCompare(b.dep_date + b.dep_time))
     return {
       tripId,
