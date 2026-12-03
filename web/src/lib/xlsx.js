@@ -148,7 +148,7 @@ export async function fillBillTemplate(templateBuffer, officerName, billDate, tr
       if (!item.showBand) continue // merged into the preceding band -- no row consumed
       const row = ws.getRow(r)
       applyRowStyle(ws, r, purposeStyle)
-      row.getCell(1).value = `Purpose: ${item.trip.purposeLine}`
+      row.getCell(1).value = item.trip.purposeLine
       ws.mergeCells(r, 1, r, COLS)
       r++
       continue
@@ -262,7 +262,7 @@ export async function fillLocalBillTemplate(templateBuffer, officerName, billDat
       if (!item.showBand) continue // merged into the preceding band -- no row consumed
       const row = ws.getRow(r)
       applyRowStyle(ws, r, purposeStyle, LOCAL_COLS)
-      row.getCell(1).value = `Purpose: ${item.trip.purposeLine}`
+      row.getCell(1).value = item.trip.purposeLine
       ws.mergeCells(r, 1, r, LOCAL_COLS)
       r++
       continue

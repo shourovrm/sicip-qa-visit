@@ -54,15 +54,15 @@ describe('tourSortKey', () => {
 })
 
 const pv = { trip_id: 't1', is_additional: false, institute: 'SDC Overseas Training and Testing Center, Dhaka', purpose: 'Capacity Assessment', association: 'BACCO', ref_no: 'X', ref_date: '2026-07-01', start_date: '2026-07-05' }
-const addl1 = { trip_id: 't1', is_additional: true, institute: 'Lalmatia Mohila College, Dhaka', purpose: 'Monitoring Visit', association: 'BGMEA', ref_no: 'Y', ref_date: '2026-07-02', start_date: '2026-07-05' }
+const addl1 = { trip_id: 't1', is_additional: true, institute: 'Lalmatia Mohila College, Dhaka', purpose: 'Monitoring Visit', association: 'BGMEA', ref_no: 'Y', ref_date: '2026-07-02', start_date: '2026-07-06' }
 const addl2 = { trip_id: 't1', is_additional: true, institute: 'Kamarpara TTC, Dhaka', purpose: 'Capacity Assessment', association: 'BACCO', ref_no: 'X', ref_date: '2026-07-01', start_date: '2026-07-05' } // identical to pv's purpose line
 
 describe('institutesForTrip', () => {
-  it('lists all institutes, primary first', () => {
+  it('lists all institutes, primary first, the rest by start date', () => {
     expect(institutesForTrip('t1', [addl1, addl2, pv])).toEqual([
       'SDC Overseas Training and Testing Center, Dhaka',
-      'Lalmatia Mohila College, Dhaka',
       'Kamarpara TTC, Dhaka',
+      'Lalmatia Mohila College, Dhaka',
     ])
   })
 
@@ -72,18 +72,18 @@ describe('institutesForTrip', () => {
 })
 
 describe('purposeLineForTrip', () => {
-  it('joins distinct purpose+association+ref lines with "; ", primary first', () => {
+  it('joins distinct clauses with "; " in start-date order under one Purpose: (android shape)', () => {
     const line = purposeLineForTrip('t1', [addl1, pv])
-    expect(line).toBe('Capacity Assessment - BACCO (Ref: X, 01 Jul 2026); Monitoring Visit - BGMEA (Ref: Y, 02 Jul 2026)')
+    expect(line).toBe('Purpose: Capacity Assessment - BACCO (Ref: X, 1 Jul 2026); Monitoring Visit - BGMEA (Ref: Y, 2 Jul 2026)')
   })
 
   it('collapses an additional visit identical to the primary into one band', () => {
     const line = purposeLineForTrip('t1', [pv, addl2])
-    expect(line).toBe('Capacity Assessment - BACCO (Ref: X, 01 Jul 2026)')
+    expect(line).toBe('Purpose: Capacity Assessment - BACCO (Ref: X, 1 Jul 2026)')
   })
 
   it('single-visit tour prints one band, no join', () => {
-    expect(purposeLineForTrip('t1', [pv])).toBe('Capacity Assessment - BACCO (Ref: X, 01 Jul 2026)')
+    expect(purposeLineForTrip('t1', [pv])).toBe('Purpose: Capacity Assessment - BACCO (Ref: X, 1 Jul 2026)')
   })
 })
 

@@ -24,7 +24,7 @@ async function loadOut(buf, sheetName = 'TA') {
 }
 
 it.skipIf(!existsSync(TEMPLATE))('shrink path: 1 trip, 2 legs', async () => {
-  const trips = [{ purposeLine: 'P1', nights: 1, foodDays: 1.5, legs: [legRow('2026-06-08', 100, 1, 1), legRow('2026-06-09', 50, 0, 0.5)] }]
+  const trips = [{ purposeLine: 'Purpose: P1', nights: 1, foodDays: 1.5, legs: [legRow('2026-06-08', 100, 1, 1), legRow('2026-06-09', 50, 0, 0.5)] }]
   const totals = { ta: 150, accommodation: 2000, food: 2250, net: 4400 }
   const out = await fillBillTemplate(readFileSync(TEMPLATE), 'Test Officer', '2026-06-15', trips, totals)
   const ws = await loadOut(out)
@@ -45,8 +45,8 @@ it.skipIf(!existsSync(TEMPLATE))('shrink path: 1 trip, 2 legs', async () => {
 it.skipIf(!existsSync(TEMPLATE))('grow path: 24 plan rows shifts totals down', async () => {
   const legs = Array.from({ length: 22 }, (_, i) => legRow(`2026-06-${String(1 + i % 28).padStart(2, '0')}`, 10, 1, 1))
   const trips = [
-    { purposeLine: 'Big tour', nights: 6, foodDays: 6.5, legs },
-    { purposeLine: 'Second', nights: 0, foodDays: 0, legs: [legRow('2026-07-01', 5, 0, 0)] },
+    { purposeLine: 'Purpose: Big tour', nights: 6, foodDays: 6.5, legs },
+    { purposeLine: 'Purpose: Second', nights: 0, foodDays: 0, legs: [legRow('2026-07-01', 5, 0, 0)] },
   ]
   const totals = { ta: 225, accommodation: 12000, food: 9750, net: 21975 }
   const out = await fillBillTemplate(readFileSync(TEMPLATE), 'Test Officer', '2026-07-10', trips, totals)
@@ -59,8 +59,8 @@ it.skipIf(!existsSync(TEMPLATE))('grow path: 24 plan rows shifts totals down', a
 
 it.skipIf(!existsSync(TEMPLATE))('merges consecutive identical purpose bands into one row', async () => {
   const trips = [
-    { purposeLine: 'Same purpose', nights: 1, foodDays: 1, legs: [legRow('2026-06-08', 100, 1, 1)] },
-    { purposeLine: 'Same purpose', nights: 2, foodDays: 2, legs: [legRow('2026-06-09', 50, 2, 2)] },
+    { purposeLine: 'Purpose: Same purpose', nights: 1, foodDays: 1, legs: [legRow('2026-06-08', 100, 1, 1)] },
+    { purposeLine: 'Purpose: Same purpose', nights: 2, foodDays: 2, legs: [legRow('2026-06-09', 50, 2, 2)] },
   ]
   const totals = { ta: 150, accommodation: 2000, food: 2250, net: 4400 }
   const out = await fillBillTemplate(readFileSync(TEMPLATE), 'Test Officer', '2026-06-15', trips, totals)
@@ -76,8 +76,8 @@ it.skipIf(!existsSync(TEMPLATE))('merges consecutive identical purpose bands int
 
 it.skipIf(!existsSync(TEMPLATE))('different consecutive purpose bands stay separate', async () => {
   const trips = [
-    { purposeLine: 'P1', nights: 1, foodDays: 1, legs: [legRow('2026-06-08', 100, 1, 1)] },
-    { purposeLine: 'P2', nights: 1, foodDays: 1, legs: [legRow('2026-06-09', 50, 1, 1)] },
+    { purposeLine: 'Purpose: P1', nights: 1, foodDays: 1, legs: [legRow('2026-06-08', 100, 1, 1)] },
+    { purposeLine: 'Purpose: P2', nights: 1, foodDays: 1, legs: [legRow('2026-06-09', 50, 1, 1)] },
   ]
   const totals = { ta: 150, accommodation: 2000, food: 2250, net: 4400 }
   const out = await fillBillTemplate(readFileSync(TEMPLATE), 'Test Officer', '2026-06-15', trips, totals)
@@ -88,8 +88,8 @@ it.skipIf(!existsSync(TEMPLATE))('different consecutive purpose bands stay separ
 
 it.skipIf(!existsSync(LOCAL_TEMPLATE))('local bill: shrink path, 2 trips / 3 legs', async () => {
   const trips = [
-    { purposeLine: 'P1', legs: [localLegRow('2026-06-08', 100), localLegRow('2026-06-08', 50)] },
-    { purposeLine: 'P2', legs: [localLegRow('2026-06-09', 75)] },
+    { purposeLine: 'Purpose: P1', legs: [localLegRow('2026-06-08', 100), localLegRow('2026-06-08', 50)] },
+    { purposeLine: 'Purpose: P2', legs: [localLegRow('2026-06-09', 75)] },
   ]
   const out = await fillLocalBillTemplate(readFileSync(LOCAL_TEMPLATE), 'Test Officer', '2026-06-15', trips)
   const ws = await loadOut(out, 'Local')
@@ -107,8 +107,8 @@ it.skipIf(!existsSync(LOCAL_TEMPLATE))('local bill: shrink path, 2 trips / 3 leg
 
 it.skipIf(!existsSync(LOCAL_TEMPLATE))('local bill merges consecutive identical purpose bands', async () => {
   const trips = [
-    { purposeLine: 'Same', legs: [localLegRow('2026-06-08', 100)] },
-    { purposeLine: 'Same', legs: [localLegRow('2026-06-09', 50)] },
+    { purposeLine: 'Purpose: Same', legs: [localLegRow('2026-06-08', 100)] },
+    { purposeLine: 'Purpose: Same', legs: [localLegRow('2026-06-09', 50)] },
   ]
   const out = await fillLocalBillTemplate(readFileSync(LOCAL_TEMPLATE), 'Test Officer', '2026-06-15', trips)
   const ws = await loadOut(out, 'Local')

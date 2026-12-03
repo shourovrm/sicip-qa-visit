@@ -70,9 +70,14 @@ export function tourSortKey(legs, startedAt) {
   }, `${legs[0].dep_date}T${legs[0].dep_time}`)
 }
 
-// one visit's purpose-band text: "<purpose> - <association> (Ref: <ref_no>, <ref_date>)"
+// "d MMM yyyy", no leading zero (android BillHtml.kt PURPOSE_DATE)
+function purposeDate(iso) {
+  return fmtDate(iso).replace(/^0/, '')
+}
+
+// one visit's clause: "<purpose> - <association> (Ref: <ref_no>, <ref_date>)" (android BillScreen.purposeClause)
 export function purposeLineForVisit(v) {
-  return `${v.purpose} - ${v.association} (Ref: ${v.ref_no || '—'}, ${fmtDate(v.ref_date || v.start_date)})`
+  return `${v.purpose} - ${v.association} (Ref: ${v.ref_no || '—'}, ${purposeDate(v.ref_date || v.start_date)})`
 }
 
 // all of a tour's visits, primary first -- shared ordering for both the purpose band and the
@@ -83,10 +88,11 @@ function orderedTripVisits(tripId, visits) {
   return pv ? [pv, ...tVisits.filter((v) => v !== pv)] : tVisits
 }
 
-// a tour's purpose band: primary visit's line first, then any additional visits with a distinct
-// purpose+association+ref+date -- duplicates collapsed, multiple bands joined "; ".
+// a tour's purpose band exactly as android builds it (BillScreen.purposeLine + TripMath.purposeBand):
+// "Purpose: " + one clause per visit in start-date order, duplicates dropped, joined "; ".
+// the prefix is part of the stored line, so a bill prints the same on either platform.
 export function purposeLineForTrip(tripId, visits) {
-  return [...new Set(orderedTripVisits(tripId, visits).map(purposeLineForVisit))].join('; ')
+  return `Purpose: ${[...new Set(tripVisitsByStart(tripId, visits).map(purposeLineForVisit))].join('; ')}`
 }
 
 // all institute names for a tour's visits, primary first (full names -- caller decides wrapping).

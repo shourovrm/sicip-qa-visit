@@ -26,9 +26,9 @@ it('header shows dd MMM yyyy date and officer name/designation', () => {
   expect(html).toContain('Mahfuzul Islam, Program Officer (QA)')
 })
 
-it('purpose band prefixes Purpose: and escapes html', () => {
-  const html = buildBillHtml('X', '2026-07-01', [trip({ purposeLine: 'A & B <script>' })], totals)
-  expect(html).toContain('Purpose: A &amp; B &lt;script&gt;')
+it('purpose band prints the stored line as is (it carries Purpose:) and escapes html', () => {
+  const html = buildBillHtml('X', '2026-07-01', [trip({ purposeLine: 'Purpose: A & B <script>' })], totals)
+  expect(html).toContain('<td colspan="12">Purpose: A &amp; B &lt;script&gt;</td>')
 })
 
 it('itinerary dates render dd-MMM-yy and times render h:mm a', () => {

@@ -89,7 +89,7 @@ function localTableHeadHtml() {
 // showBand=false (identical purpose+ref as the immediately preceding trip) skips the band --
 // this trip's rows just flow under the earlier one instead of repeating it.
 function tripRowsHtml(trip, showBand = true) {
-  let html = showBand ? `<tr class="purpose"><td colspan="12">Purpose: ${esc(trip.purposeLine)}</td></tr>` : ''
+  let html = showBand ? `<tr class="purpose"><td colspan="12">${esc(trip.purposeLine)}</td></tr>` : ''
   let i = 0
   while (i < trip.legs.length) {
     let j = i
@@ -132,7 +132,7 @@ export function localBillTrips(trips) {
 // same day-grouped rowspan as tripRowsHtml, 9-col local layout (no night/food/class).
 // same showBand merge rule as tripRowsHtml.
 function localTripRowsHtml(trip, showBand = true) {
-  let html = showBand ? `<tr class="purpose"><td colspan="9">Purpose: ${esc(trip.purposeLine)}</td></tr>` : ''
+  let html = showBand ? `<tr class="purpose"><td colspan="9">${esc(trip.purposeLine)}</td></tr>` : ''
   let i = 0
   while (i < trip.legs.length) {
     let j = i
