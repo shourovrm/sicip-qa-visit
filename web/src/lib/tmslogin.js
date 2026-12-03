@@ -2,6 +2,7 @@
 // server). Body shape copied from the official TMS web frontend: JSON with user_agent + the
 // public IP -- a form body with an empty user_ip is rejected with message:{}.
 import { TMS_BASE_URL, unwrapTmsResponse } from './tmsresponse.js'
+import { LOGIN_REJECTED_TEXT } from './tmspassword.js'
 
 const IP_URL = 'https://api.ipify.org?format=json'
 const FALLBACK_LIFETIME_SECONDS = 12 * 3600 // unreadable exp: assume half the 24 h token life
@@ -49,7 +50,7 @@ export async function loginToTms(username, password, { fetchImpl = fetch, userAg
   } catch (e) {
     throw new Error('Could not reach TMS. Check your connection.')
   }
-  const data = unwrapTmsResponse(response.status, await response.text(), 'TMS rejected the username or password')
+  const data = unwrapTmsResponse(response.status, await response.text(), LOGIN_REJECTED_TEXT)
   if (typeof data.token !== 'string' || !data.token) throw new Error('TMS sent no token')
   return {
     token: data.token,

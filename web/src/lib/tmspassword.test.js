@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isPasswordExpiredMessage, passwordNoticeText, passwordResetUrl, PASSWORD_EXPIRED_TEXT, TMS_FORGOT_PASSWORD_URL, TMS_PASSWORD_RESET_URL } from './tmspassword.js'
+import { isPasswordExpiredMessage, passwordNoticeText, passwordResetUrl, LOGIN_REJECTED_TEXT, PASSWORD_EXPIRED_TEXT, TMS_FORGOT_PASSWORD_URL, TMS_PASSWORD_RESET_URL } from './tmspassword.js'
 
 describe('tmspassword', () => {
   it('spots the TMS expired refusal only', () => {
@@ -11,6 +11,7 @@ describe('tmspassword', () => {
   it('picks the reset page from the TMS refusal', () => {
     expect(passwordResetUrl('Your Password has expired! Please Reset now!')).toBe(TMS_PASSWORD_RESET_URL)
     expect(passwordResetUrl('UserName or Password Not Match!')).toBe(TMS_FORGOT_PASSWORD_URL)
+    expect(passwordResetUrl(LOGIN_REJECTED_TEXT)).toBe(TMS_FORGOT_PASSWORD_URL)
     expect(passwordResetUrl('Could not reach TMS. Check your connection.')).toBe('')
   })
 

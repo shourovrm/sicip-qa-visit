@@ -3,6 +3,8 @@
 // twin of android data/tms/TmsPassword.kt
 export const TMS_PASSWORD_RESET_URL = 'https://doptor.sicip.gov.bd/password-expire-reset'
 export const TMS_FORGOT_PASSWORD_URL = 'https://doptor.sicip.gov.bd/forgot-pass'
+// TMS refuses an unknown username with an empty message; this stands in for it
+export const LOGIN_REJECTED_TEXT = 'TMS rejected the username or password'
 export const PASSWORD_EXPIRED_TEXT = 'Your TMS password has expired. Reset it, then sign in again on Profile.'
 const WARNING_DAYS = 14
 const DAY_MS = 86_400_000
@@ -16,7 +18,7 @@ export function isPasswordExpiredMessage(message) {
 // (no connection, server down), where a reset would not help
 export function passwordResetUrl(message) {
   if (isPasswordExpiredMessage(message)) return TMS_PASSWORD_RESET_URL
-  if (/not match/i.test(message)) return TMS_FORGOT_PASSWORD_URL
+  if (message === LOGIN_REJECTED_TEXT || /not match/i.test(message)) return TMS_FORGOT_PASSWORD_URL
   return ''
 }
 

@@ -137,7 +137,7 @@ class TmsAuth(
             mapOf("username" to credentials.username, "password" to credentials.password, "user_ip" to ""),
         )
         val data = try {
-            unwrapTmsResponse(response.code, response.body, "auth/login")
+            unwrapTmsResponse(response.code, response.body, "auth/login", TMS_LOGIN_REJECTED_TEXT)
         } catch (e: TmsUnauthorizedException) {
             throw TmsMessageException("UserName or Password Not Match!")
         } as? JsonObject ?: throw shapeError("auth/login", "data: expected object")

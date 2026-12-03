@@ -117,6 +117,13 @@ class TmsProtocolTest {
     }
 
     @Test
+    fun `unknown username (empty TMS message) reads as a rejected login`() = runBlocking {
+        val unknown = TmsRawResponse(200, """{"status":"error","message":{}}""")
+        val auth = TmsAuth(FakeVault(), ScriptedTransport(mutableListOf({ unknown })), { 1_000L }, { })
+        assertEquals(TmsLoginResult.Failure(TMS_LOGIN_REJECTED_TEXT), auth.login("nobody", "x"))
+    }
+
+    @Test
     fun `password expiry date comes from user_info`() = runBlocking {
         val live = TmsRawResponse(
             200,

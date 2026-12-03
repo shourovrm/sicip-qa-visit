@@ -39,7 +39,8 @@ fun JsonElement?.requireArray(endpoint: String, what: String): JsonArray =
     this as? JsonArray ?: throw shapeError(endpoint, "$what: expected array")
 
 // returns the envelope's `data`; endpoint is the path without query, stamped on API-change errors.
-fun unwrapTmsResponse(code: Int, body: String, endpoint: String): JsonElement {
+// fallbackMessage: shown when TMS refuses with an empty message (auth/login does so for an unknown username)
+fun unwrapTmsResponse(code: Int, body: String, endpoint: String, fallbackMessage: String = "TMS returned an error"): JsonElement {
     if (code >= 500) throw TmsTransientException("TMS server error $code")
     if (code == 404 || code == 405) throw TmsApiChangeException("http_$code", "HTTP $code", endpoint)
     val envelope = runCatching { Json.parseToJsonElement(body) }.getOrNull() as? JsonObject
@@ -49,7 +50,7 @@ fun unwrapTmsResponse(code: Int, body: String, endpoint: String): JsonElement {
         ?: throw shapeError(endpoint, "status: missing")
     if (status == "error") {
         val message = (envelope["message"] as? JsonPrimitive)?.contentOrNull
-        throw TmsMessageException(message?.takeIf { it.isNotBlank() } ?: "TMS returned an error")
+        throw TmsMessageException(message?.takeIf { it.isNotBlank() } ?: fallbackMessage)
     }
     if (status != "success") throw shapeError(endpoint, "status: unexpected value")
     return envelope["data"] ?: throw shapeError(endpoint, "data: missing")
